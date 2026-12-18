@@ -1,58 +1,96 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Smokly X
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A quiet counter for people who want to smoke less: log each cigarette in a tap, watch the gaps grow, and cut down at your own pace.
 
-## About Laravel
+- **Front end:** React 19, Vite, React Router, Tailwind CSS (`client/`)
+- **API:** Node.js, Express 5 (`server/`)
+- **Database:** MySQL / MariaDB
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+There is no PHP or Laravel in this project. It uses the same database tables as the earlier Laravel version, so existing accounts and history keep working.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## What you need
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Node.js 20 or newer
+- MySQL or MariaDB (XAMPP's is fine)
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## First-time setup
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+npm run setup                      # installs server and client packages
+cp server/.env.example server/.env # then open server/.env and fill it in
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+In `server/.env`:
 
-## Contributing
+1. Set `JWT_SECRET` to a long random string:
+   `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+2. Set the `DB_*` values for your database.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Database.** If you already have the database from the Laravel version (`cigragrate_db`), point `DB_NAME` at it and you are done. For a new, empty database, create it and load the tables:
 
-## Code of Conduct
+```bash
+mysql -u root -e "CREATE DATABASE smoklyx CHARACTER SET utf8mb4"
+mysql -u root smoklyx < server/db/schema.sql
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Running it while developing
 
-## Security Vulnerabilities
+Two terminals:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+npm run dev:server   # API on http://localhost:5050
+npm run dev:client   # site on http://localhost:5174
+```
 
-## License
+Open http://localhost:5174. The site forwards `/api` calls to the API for you.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Running it for real
+
+```bash
+npm run build        # builds the site into client/dist
+npm run start        # the API also serves the built site
+```
+
+Then open http://localhost:5050 (or whatever `PORT` you set). In production set `NODE_ENV=production` and `APP_URL` to the public address, and serve it over HTTPS — the sign-in cookie is only sent over HTTPS in production, and installing the app and notifications need HTTPS too.
+
+## Pages
+
+| Address | What it is | Who can open it |
+| --- | --- | --- |
+| `/` | Landing page | Everyone |
+| `/login`, `/register`, `/forgot-password` | Sign-in pages | Signed-out visitors |
+| `/dashboard` | Today's count, gaps, tools, calendar | Signed-in users |
+| `/history` | Weekly and hourly charts | Signed-in users |
+| `/leaderboard` | This week's ranking | Signed-in users |
+| `/profile` | Name, e-mail, password, delete account | Signed-in users |
+| `/admin/users` | Manage users | Admins and super admins |
+| `/super` | Platform totals, manage admins | Super admins |
+
+## Optional features
+
+All switched off until you add the keys to `server/.env`:
+
+- **Password-reset e-mails** — `MAIL_*`. Without them the reset link is printed in the API's terminal.
+- **Google sign-in** — `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Redirect address: `<APP_URL>/api/auth/google/callback`.
+- **Push notifications** — `VAPID_*`. Generate a pair with `npx web-push generate-vapid-keys`.
+
+## Where things live
+
+```
+client/
+  src/pages/            one file per page (Dashboard is split under pages/dashboard/)
+  src/components/       top bar, bottom bar, dialogs, icons, charts
+  src/lib/              API client, sign-in state, offline queue and install prompt
+  src/styles/           the "Warm Calm" design system
+  public/               icons, manifest, service worker, ambience music
+server/
+  src/routes/           auth, tracking, account, admin
+  src/services/         the numbers: stats, gaps, streaks, XP, badges, plans
+  db/schema.sql         the tables
+```
+
+## Good to know
+
+- Sign-in is a signed cookie that JavaScript cannot read. Requests that change data must come from the site itself (the API checks a request header), which stops other websites from acting on a signed-in person's behalf.
+- Days are counted in UTC, the same as the Laravel version.
+- Never commit `server/.env`.

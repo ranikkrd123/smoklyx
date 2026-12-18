@@ -1,0 +1,45 @@
+import 'dotenv/config';
+
+const env = process.env;
+const bool = (v, d = false) => (v === undefined || v === '' ? d : ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase()));
+
+export const config = {
+    env: env.NODE_ENV || 'development',
+    isProd: env.NODE_ENV === 'production',
+    port: Number(env.PORT || 5000),
+    appName: env.APP_NAME || 'Smokly X',
+    // Public address of the site, used in e-mail links and Google sign-in.
+    appUrl: (env.APP_URL || 'http://localhost:5173').replace(/\/$/, ''),
+    clientOrigin: (env.CLIENT_ORIGIN || env.APP_URL || 'http://localhost:5173').replace(/\/$/, ''),
+    jwtSecret: env.JWT_SECRET || '',
+    cookieName: 'smoklyx_session',
+    cookieSecure: bool(env.COOKIE_SECURE, env.NODE_ENV === 'production'),
+    db: {
+        host: env.DB_HOST || '127.0.0.1',
+        port: Number(env.DB_PORT || 3306),
+        name: env.DB_NAME || 'cigragrate_db',
+        user: env.DB_USER || 'root',
+        password: env.DB_PASSWORD || '',
+    },
+    mail: {
+        host: env.MAIL_HOST || '',
+        port: Number(env.MAIL_PORT || 587),
+        user: env.MAIL_USERNAME || '',
+        password: env.MAIL_PASSWORD || '',
+        from: env.MAIL_FROM_ADDRESS || 'hello@example.com',
+        fromName: env.MAIL_FROM_NAME || env.APP_NAME || 'Smokly X',
+    },
+    google: {
+        clientId: env.GOOGLE_CLIENT_ID || '',
+        clientSecret: env.GOOGLE_CLIENT_SECRET || '',
+    },
+    vapid: {
+        publicKey: env.VAPID_PUBLIC_KEY || '',
+        privateKey: env.VAPID_PRIVATE_KEY || '',
+        subject: env.VAPID_SUBJECT || 'mailto:hello@example.com',
+    },
+};
+
+if (!config.jwtSecret) {
+    throw new Error('JWT_SECRET is not set. Copy server/.env.example to server/.env and fill it in.');
+}
