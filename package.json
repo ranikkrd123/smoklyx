@@ -7,7 +7,7 @@
     "setup": "npm install",
     "dev:server": "npm run dev --prefix server",
     "dev:client": "npm run dev --prefix client",
-    "build": "npm install --prefix server --omit=dev && npm install --prefix client --include=dev && npm run build --prefix client",
+    "build": "npm install --prefix server --omit=dev && npm install --prefix client --include=dev && npm run build --prefix client && node scripts/copy-dist.js",
     "start": "node index.js"
   },
   "engines": {

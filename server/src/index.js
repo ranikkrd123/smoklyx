@@ -51,8 +51,10 @@ api.use((req, res) => res.status(404).json({ message: 'Not found.' }));
 app.use('/api', api);
 
 // In production the built React app is served from here too, so one process runs the whole site.
-const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
-if (fs.existsSync(path.join(clientDist, 'index.html'))) {
+const here = path.dirname(fileURLToPath(import.meta.url));
+// The build leaves the site in client/dist and a copy in dist at the project root; either will do.
+const clientDist = [path.resolve(here, '../../client/dist'), path.resolve(here, '../../dist')].find((dir) => fs.existsSync(path.join(dir, 'index.html')));
+if (clientDist) {
     app.use(express.static(clientDist, { index: false, maxAge: config.isProd ? '1h' : 0 }));
     app.get(/^(?!\/api\/).*/, (req, res) => res.sendFile(path.join(clientDist, 'index.html')));
 }
