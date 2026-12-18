@@ -5,12 +5,24 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
+import { value } from './db.js';
 import { HttpError } from './http.js';
 import { loadUser, requireAuth, requireAjax } from './auth.js';
 import authRoutes from './routes/auth.js';
 import trackingRoutes from './routes/tracking.js';
 import accountRoutes from './routes/account.js';
 import { admin, superAdmin } from './routes/admin.js';
+
+// In production the built React app is served from here too, so one process runs the whole site.
+// Hosts differ in where they leave the build, so look in each place it can end up.
+const here = path.dirname(fileURLToPath(import.meta.url));
+const siteDir = [
+    path.resolve(here, '../public'), // copy kept in the repository
+    path.resolve(here, '../../client/dist'),
+    path.resolve(here, '../../dist'),
+    path.resolve(process.cwd(), 'client/dist'),
+    path.resolve(process.cwd(), 'dist'),
+].find((dir) => fs.existsSync(path.join(dir, 'index.html')));
 
 const app = express();
 if (config.isProd) app.set('trust proxy', 1);
@@ -39,7 +51,16 @@ app.use(cookieParser());
 const api = express.Router();
 api.use(loadUser);
 api.use(requireAjax);
-api.get('/health', (req, res) => res.json({ ok: true }));
+// A quick look at what is working. Only an error code is shown, never connection details.
+api.get('/health', async (req, res) => {
+    let db = 'ok';
+    try {
+        await value('SELECT COUNT(*) FROM users');
+    } catch (err) {
+        db = err.code || 'error';
+    }
+    res.json({ ok: true, db, site: siteDir ? 'ok' : 'missing' });
+});
 api.use('/auth', authRoutes);
 api.use(requireAuth);
 api.use('/admin', admin);
@@ -50,13 +71,9 @@ api.use((req, res) => res.status(404).json({ message: 'Not found.' }));
 
 app.use('/api', api);
 
-// In production the built React app is served from here too, so one process runs the whole site.
-const here = path.dirname(fileURLToPath(import.meta.url));
-// The build leaves the site in client/dist and a copy in dist at the project root; either will do.
-const clientDist = [path.resolve(here, '../../client/dist'), path.resolve(here, '../../dist')].find((dir) => fs.existsSync(path.join(dir, 'index.html')));
-if (clientDist) {
-    app.use(express.static(clientDist, { index: false, maxAge: config.isProd ? '1h' : 0 }));
-    app.get(/^(?!\/api\/).*/, (req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+if (siteDir) {
+    app.use(express.static(siteDir, { index: false, maxAge: config.isProd ? '1h' : 0 }));
+    app.get(/^(?!\/api\/).*/, (req, res) => res.sendFile(path.join(siteDir, 'index.html')));
 }
 
 // eslint-disable-next-line no-unused-vars
@@ -69,4 +86,5 @@ app.use((err, req, res, next) => {
 
 app.listen(config.port, () => {
     console.log(`${config.appName} API listening on http://localhost:${config.port}`);
+    console.log(siteDir ? `Serving the site from ${siteDir}` : 'No built site found: only the API is being served.');
 });
