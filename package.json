@@ -1,15 +1,18 @@
 {
   "name": "smoklyx",
   "private": true,
-  "description": "Smokly X — React front end, Node.js API, MySQL database",
+  "description": "Smokly X \u2014 React front end, Node.js API, MySQL database",
   "scripts": {
-    "setup": "npm install --prefix server && npm install --prefix client",
+    "postinstall": "npm install --prefix server --omit=dev && npm install --prefix client --include=dev",
+    "setup": "npm install",
     "dev:server": "npm run dev --prefix server",
     "dev:client": "npm run dev --prefix client",
     "build": "npm run build --prefix client",
-    "start": "npm run start --prefix server"
+    "start": "node index.js"
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "main": "index.js",
+  "type": "module"
 }

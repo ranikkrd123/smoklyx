@@ -16,7 +16,7 @@ There is no PHP or Laravel in this project. It uses the same database tables as 
 ## First-time setup
 
 ```bash
-npm run setup                      # installs server and client packages
+npm install                        # installs server and client packages
 cp server/.env.example server/.env # then open server/.env and fill it in
 ```
 
@@ -52,6 +52,13 @@ npm run start        # the API also serves the built site
 ```
 
 Then open http://localhost:5050 (or whatever `PORT` you set). In production set `NODE_ENV=production` and `APP_URL` to the public address, and serve it over HTTPS — the sign-in cookie is only sent over HTTPS in production, and installing the app and notifications need HTTPS too.
+
+### On a Node.js host (Hostinger and similar)
+
+- Node version: 22
+- Install: `npm install` · Build: `npm run build` · Start: `npm start` (entry file `index.js`)
+- Set the variables from `server/.env.example` in the host's environment settings instead of a file. The host supplies `PORT` itself.
+- Create the tables once by importing `server/db/schema.sql` in phpMyAdmin.
 
 ## Pages
 
