@@ -1,0 +1,65 @@
+/* Delay control, XP, habit type, reasons (dashboard partial). */
+.nextgen-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(0.9rem, 0.75rem + 0.75vw, 1.25rem); }
+.nextgen-glass { padding: var(--sx-card-pad); }
+.nextgen-side { display: grid; gap: clamp(0.9rem, 0.75rem + 0.75vw, 1.25rem); align-content: start; min-width: 0; }
+
+.nextgen-delay-ring-wrap { position: relative; width: clamp(10rem, 8rem + 8vw, 12.5rem); aspect-ratio: 1; margin: 1.25rem auto 1rem; }
+.nextgen-delay-ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.nextgen-delay-ring-bg { fill: none; stroke: var(--sx-paper-deep); stroke-width: 7; }
+.nextgen-delay-ring-prog { fill: none; stroke: var(--sx-clay); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.35s ease; }
+.nextgen-delay-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.25rem; text-align: center; }
+.nextgen-delay-eyebrow { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sx-muted); }
+.nextgen-delay-count { margin-top: 0.2rem; font-family: var(--sx-font-serif); font-size: var(--sx-text-2xl); line-height: 1; color: var(--sx-ink); }
+.nextgen-delay-micro { margin-top: 0.4rem; font-size: var(--sx-text-xs); line-height: 1.35; color: var(--sx-clay-deep); }
+.nextgen-delay-micro:empty { display: none; }
+.nextgen-delay-status { text-align: center; color: var(--sx-muted); font-size: var(--sx-text-sm); }
+.nextgen-delay-meta { margin-top: 1rem; text-align: center; color: var(--sx-muted); font-size: var(--sx-text-xs); line-height: 1.6; }
+.nextgen-delay-meta strong { color: var(--sx-ink); }
+.nextgen-delay-ai { margin-top: 0.4rem; text-align: center; color: #8A5E1C; font-size: var(--sx-text-xs); }
+.nextgen-delay-ai:empty { display: none; }
+
+.nextgen-btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
+.nextgen-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--sx-line-strong);
+    border-radius: var(--sx-r-pill);
+    background: var(--sx-surface);
+    color: var(--sx-ink);
+    font-size: var(--sx-text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--sx-fast) var(--sx-ease), border-color var(--sx-fast) var(--sx-ease), color var(--sx-fast) var(--sx-ease);
+}
+.nextgen-chip:hover:not(:disabled) { background: var(--sx-clay-soft); border-color: var(--sx-clay); color: var(--sx-clay-deep); }
+.nextgen-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.nextgen-chip--wide { width: 100%; }
+.nextgen-custom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 0.6rem; }
+.nextgen-custom .sx-input { width: 8rem; }
+
+.nextgen-xp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin: 0.9rem 0 0.5rem; font-size: var(--sx-text-sm); color: var(--sx-muted); }
+.nextgen-xp-head strong { font-family: var(--sx-font-serif); font-size: var(--sx-text-xl); color: var(--sx-ink); }
+.nextgen-xp-title { font-weight: 600; color: var(--sx-clay-deep); }
+.nextgen-reasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 0.5rem; margin-top: 0.9rem; }
+
+/* Full-screen breathing space */
+.nextgen-mind-reset[role="dialog"].fixed.inset-0 { background-color: #F3ECE3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.nextgen-breath {
+    width: min(42vw, 12rem);
+    aspect-ratio: 1;
+    /* The orb breathes up to 1.25x and carries two halo rings: leave it room so it never covers its neighbours */
+    margin: clamp(4rem, 12vh, 5.5rem) auto;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #EEF3EC, var(--sx-sage-soft) 55%, #B9CCB6);
+    box-shadow: 0 0 0 16px rgba(95, 122, 92, 0.10), 0 0 0 36px rgba(95, 122, 92, 0.05);
+}
+.nextgen-confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 90; max-width: none; }
+
+@media (min-width: 900px) {
+    .nextgen-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+    .nextgen-grid__full { grid-column: 1 / -1; }
+}

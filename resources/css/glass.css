@@ -1,0 +1,290 @@
+/*
+ * Shared components.
+ *
+ * The class names date from the old "glass" theme and are used all over the
+ * Blade views and the dashboard scripts, so they are kept — but every one of
+ * them is now a plain, warm, opaque surface built from the sx-* tokens.
+ */
+
+[x-cloak] { display: none !important; }
+
+/* ---------- Page canvas -------------------------------------------------- */
+body.glass-body,
+body.auth-premium-body {
+    font-family: var(--sx-font-sans);
+    color: var(--sx-ink);
+    background-color: var(--sx-paper);
+    /* two soft washes of colour, like light through a window */
+    background-image:
+        radial-gradient(60rem 28rem at 88% -8rem, rgba(200, 97, 58, 0.10), transparent 62%),
+        radial-gradient(48rem 26rem at -6% 4rem, rgba(95, 122, 92, 0.10), transparent 60%);
+    background-repeat: no-repeat;
+}
+
+/* Short pages: keep the footer at the bottom of the screen instead of floating mid-page */
+body.glass-body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+body.glass-body > .sx-footer { margin-top: auto; }
+
+.glass-page {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: var(--sx-max);
+    margin-inline: auto;
+    padding-inline: var(--sx-gutter);
+    padding-top: calc(var(--sx-nav-h) + clamp(1.25rem, 0.75rem + 2.5vw, 3rem));
+    padding-bottom: clamp(2rem, 1.5rem + 2.5vw, 4rem);
+    min-width: 0;
+}
+
+.glass-page h1 {
+    font-family: var(--sx-font-serif);
+    font-weight: 500;
+    font-size: var(--sx-text-3xl);
+    letter-spacing: -0.015em;
+    line-height: 1.12;
+    color: var(--sx-ink);
+}
+
+.glass-page h2 { color: var(--sx-ink); letter-spacing: -0.01em; }
+
+/* GSAP reveals only ever move things; content is visible without it */
+.page-enter > * { opacity: 1; }
+
+/* ---------- Text helpers ------------------------------------------------- */
+.text-on-glass       { color: var(--sx-ink); }
+.text-on-glass-muted { color: var(--sx-muted); }
+
+/* ---------- Brand -------------------------------------------------------- */
+.brand-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--sx-font-serif);
+    font-weight: 600;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--sx-ink);
+    white-space: nowrap;
+}
+.brand-wordmark__mark {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--sx-clay);
+}
+.brand-wordmark__accent { color: var(--sx-clay); }
+
+/* ---------- Cards -------------------------------------------------------- */
+.glass-card,
+.premium-glass-card,
+.nextgen-glass,
+.fe-glass-card,
+.profile-premium-card,
+.profile-premium-hero {
+    background: var(--sx-surface);
+    border: 1px solid var(--sx-line);
+    border-radius: var(--sx-r-lg);
+    box-shadow: var(--sx-shadow-sm);
+    min-width: 0;
+    max-width: 100%;
+    transition: box-shadow var(--sx-base) var(--sx-ease), border-color var(--sx-base) var(--sx-ease);
+}
+
+.glass-card.card-hover:hover,
+.premium-glass-card:hover {
+    box-shadow: var(--sx-shadow-md);
+    border-color: var(--sx-line-strong);
+}
+
+/* ---------- Buttons ------------------------------------------------------ */
+.btn-gradient {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.65rem 1.4rem;
+    border: 0;
+    border-radius: var(--sx-r-pill);
+    background: var(--sx-clay);
+    color: #fff;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: var(--sx-shadow-accent);
+    transition: background var(--sx-fast) var(--sx-ease), transform var(--sx-fast) var(--sx-ease);
+}
+.btn-gradient:hover  { background: var(--sx-clay-deep); color: #fff; }
+.btn-gradient:active { transform: translateY(1px) scale(0.99); }
+.btn-gradient:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Small inline "Save" style actions */
+.sx-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 40px;
+    padding: 0.35rem 0.8rem;
+    border-radius: var(--sx-r-pill);
+    background: var(--sx-clay-soft);
+    color: var(--sx-clay-deep);
+    font-size: var(--sx-text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--sx-fast) var(--sx-ease);
+}
+.sx-link-btn:hover { background: #F0D4C6; }
+.sx-link-btn--danger { background: var(--sx-danger-soft); color: var(--sx-danger); }
+.sx-link-btn--danger:hover { background: #EFCFCB; }
+
+/* Compact inputs used inside dashboard cards and admin filters */
+.sx-input--sm,
+.sx-select--sm {
+    min-height: 42px;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--sx-r-sm);
+}
+.sx-input--inline { width: auto; }
+textarea.sx-input { min-height: 0; resize: vertical; }
+
+/* ---------- Progress ----------------------------------------------------- */
+.progress-track,
+.premium-progress-track,
+.ach-progress-track,
+.nextgen-xp-track {
+    height: 0.625rem;
+    border-radius: var(--sx-r-pill);
+    background: var(--sx-paper-deep);
+    overflow: hidden;
+}
+.progress-fill,
+.premium-progress-fill,
+.ach-progress-fill,
+.nextgen-xp-fill {
+    height: 100%;
+    min-width: 0;
+    border-radius: inherit;
+    background: var(--sx-sage);
+    transition: width var(--sx-slow) var(--sx-ease), background var(--sx-base) var(--sx-ease);
+}
+.progress-fill { width: 0%; }
+.progress-fill.safe,    .premium-progress-fill.safe    { background: var(--sx-sage); }
+.progress-fill.warning, .premium-progress-fill.warning { background: var(--sx-amber); }
+.progress-fill.danger,  .premium-progress-fill.danger  { background: var(--sx-danger); }
+.ach-progress-fill, .nextgen-xp-fill { background: var(--sx-clay); }
+
+/* ---------- Modals ------------------------------------------------------- */
+/* Backdrops are Tailwind `bg-black/50` etc. in markup; this calms them down. */
+[role="dialog"].fixed.inset-0 {
+    background-color: rgba(35, 31, 29, 0.42);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    padding: max(1rem, var(--sx-safe-top, 0px)) 1rem max(1rem, var(--sx-safe-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.modal-glass {
+    background: var(--sx-surface);
+    border: 1px solid var(--sx-line);
+    border-radius: var(--sx-r-xl);
+    box-shadow: var(--sx-shadow-lg);
+    color: var(--sx-ink);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    margin: auto;
+}
+
+/* Choice chips (trigger picker, reflection mood) */
+.trigger-pick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sx-line-strong);
+    border-radius: var(--sx-r-md);
+    background: var(--sx-surface-2);
+    color: var(--sx-ink);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--sx-fast) var(--sx-ease), border-color var(--sx-fast) var(--sx-ease), transform var(--sx-fast) var(--sx-ease);
+}
+.trigger-pick:hover { background: var(--sx-clay-soft); border-color: var(--sx-clay); color: var(--sx-clay-deep); }
+.trigger-pick:active { transform: scale(0.98); }
+.trigger-pick.is-selected,
+.trigger-pick[aria-pressed="true"] { background: var(--sx-clay); border-color: var(--sx-clay); color: #fff; }
+
+#trigger-cancel {
+    min-height: 44px;
+    border-radius: var(--sx-r-pill);
+    font-weight: 500;
+}
+#trigger-cancel:hover { background: var(--sx-paper-deep); }
+
+/* Breathing circle (panic modal) */
+.breathe-ring {
+    width: 7rem;
+    height: 7rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #EEF3EC, var(--sx-sage-soft) 55%, #C8D7C5);
+    box-shadow: 0 0 0 10px rgba(95, 122, 92, 0.10), 0 0 0 22px rgba(95, 122, 92, 0.05);
+    animation: breathe-pulse 5s ease-in-out infinite;
+    margin: 1.5rem auto 1rem; /* room for the halo while it swells */
+}
+@keyframes breathe-pulse {
+    0%, 100% { transform: scale(0.9); }
+    50%      { transform: scale(1.1); }
+}
+
+/* ---------- Calendar ----------------------------------------------------- */
+.premium-cal-wrap { width: 100%; min-width: 0; }
+
+.cal-grid-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(0.2rem, 0.1rem + 0.6vw, 0.5rem);
+    width: 100%;
+    min-width: 0;
+}
+
+.cal-cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    border: 1px solid transparent;
+    border-radius: clamp(0.4rem, 0.3rem + 0.5vw, 0.75rem);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.cal-empty { visibility: hidden; }
+
+button.cal-day-btn {
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.15rem;
+    line-height: 1.1;
+    transition: transform var(--sx-fast) var(--sx-ease), box-shadow var(--sx-fast) var(--sx-ease);
+}
+button.cal-day-btn .cal-day-num   { font-size: clamp(0.7rem, 0.6rem + 0.5vw, 0.875rem); font-weight: 700; }
+button.cal-day-btn .cal-day-count { font-size: clamp(0.55rem, 0.5rem + 0.3vw, 0.7rem); font-weight: 600; opacity: 0.8; }
+
+.cal-green  { background: var(--sx-sage-soft);   color: var(--sx-sage-deep); }
+.cal-yellow { background: var(--sx-amber-soft);  color: #8A5E1C; }
+.cal-red    { background: var(--sx-danger-soft); color: #9B382F; }
+
+button.cal-day-btn:not(.cal-today):hover { box-shadow: 0 0 0 2px var(--sx-line-strong); }
+
+/* Today: a calm ink ring instead of the old loud scaled cell */
+button.cal-cell.cal-today {
+    box-shadow: 0 0 0 2px var(--sx-surface), 0 0 0 4px var(--sx-ink);
+    font-weight: 800;
+}
+
+/* ---------- Pagination (vendor/pagination/glass) ------------------------- */
+.glass-pagination a,
+.glass-pagination span { min-height: 40px; }

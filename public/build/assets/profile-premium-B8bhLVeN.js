@@ -1,0 +1,1 @@
+function e(){window.lucide&&typeof lucide.createIcons==`function`&&lucide.createIcons({attrs:{"stroke-width":2}})}document.addEventListener(`DOMContentLoaded`,()=>{e(),window.gsap&&gsap.from(`.profile-premium-animate`,{opacity:0,y:20,duration:.5,stagger:.07,ease:`power2.out`})});

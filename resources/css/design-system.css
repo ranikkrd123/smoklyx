@@ -1,0 +1,418 @@
+/* =============================================================================
+   Smokly X — "Warm Calm" design system
+   -----------------------------------------------------------------------------
+   One source of truth for colour, type, spacing, radius, shadow and motion.
+   Loaded FIRST so every other stylesheet can consume these tokens. Overrides
+   that must beat Tailwind utilities live in app.css after @tailwind utilities.
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------------------------------------------------- */
+:root {
+    /* Palette: warm paper & clay */
+    --sx-paper:        #FBF7F2;
+    --sx-paper-deep:   #F3ECE3;
+    --sx-surface:      #FFFFFF;
+    --sx-surface-2:    #FDFBF8;
+    --sx-line:         rgba(35, 31, 29, 0.10);
+    --sx-line-strong:  rgba(35, 31, 29, 0.18);
+
+    --sx-ink:          #231F1D;
+    --sx-ink-2:        #4A423D;
+    --sx-muted:        #7A6F68;
+    --sx-muted-2:      #A89C94;
+
+    --sx-clay:         #C8613A;
+    --sx-clay-deep:    #A84D2B;
+    --sx-clay-soft:    #F6E3DA;
+    --sx-clay-tint:    rgba(200, 97, 58, 0.12);
+
+    --sx-sage:         #5F7A5C;
+    --sx-sage-deep:    #4A6247;
+    --sx-sage-soft:    #E3EBE1;
+    --sx-sage-tint:    rgba(95, 122, 92, 0.14);
+
+    --sx-amber:        #D99A3E;
+    --sx-amber-soft:   #F8EAD2;
+    --sx-amber-tint:   rgba(217, 154, 62, 0.16);
+
+    --sx-danger:       #B8473D;
+    --sx-danger-soft:  #F5DEDB;
+
+    /* Semantic */
+    --sx-bg:           var(--sx-paper);
+    --sx-fg:           var(--sx-ink);
+    --sx-accent:       var(--sx-clay);
+    --sx-success:      var(--sx-sage);
+    --sx-warning:      var(--sx-amber);
+
+    /* Type */
+    --sx-font-sans:  'Inter', 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --sx-font-serif: 'Fraunces', 'Georgia', 'Times New Roman', serif;
+
+    /* Fluid type scale: min at 360px viewport, max at 1280px */
+    --sx-text-xs:   clamp(0.72rem, 0.70rem + 0.10vw, 0.78rem);
+    --sx-text-sm:   clamp(0.84rem, 0.81rem + 0.15vw, 0.92rem);
+    --sx-text-base: clamp(0.98rem, 0.94rem + 0.20vw, 1.06rem);
+    --sx-text-lg:   clamp(1.10rem, 1.04rem + 0.30vw, 1.25rem);
+    --sx-text-xl:   clamp(1.28rem, 1.18rem + 0.50vw, 1.55rem);
+    --sx-text-2xl:  clamp(1.55rem, 1.38rem + 0.85vw, 2.00rem);
+    --sx-text-3xl:  clamp(1.90rem, 1.62rem + 1.40vw, 2.65rem);
+    --sx-text-4xl:  clamp(2.30rem, 1.85rem + 2.25vw, 3.50rem);
+    --sx-text-hero: clamp(2.60rem, 1.90rem + 3.50vw, 4.60rem);
+
+    /* Spacing (4px base) */
+    --sx-1: 0.25rem;  --sx-2: 0.5rem;  --sx-3: 0.75rem; --sx-4: 1rem;
+    --sx-5: 1.25rem;  --sx-6: 1.5rem;  --sx-8: 2rem;    --sx-10: 2.5rem;
+    --sx-12: 3rem;    --sx-16: 4rem;   --sx-20: 5rem;   --sx-24: 6rem;
+
+    /* Fluid section rhythm */
+    --sx-section:  clamp(2.5rem, 1.5rem + 5vw, 6rem);
+    --sx-gutter:   clamp(1rem, 0.5rem + 2.5vw, 2rem);
+    --sx-card-pad: clamp(1rem, 0.75rem + 1.5vw, 1.75rem);
+
+    /* Radius */
+    --sx-r-sm: 10px; --sx-r-md: 16px; --sx-r-lg: 22px; --sx-r-xl: 28px; --sx-r-pill: 999px;
+
+    /* Shadow: soft, warm, low */
+    --sx-shadow-xs: 0 1px 2px rgba(35, 31, 29, 0.05);
+    --sx-shadow-sm: 0 2px 8px rgba(35, 31, 29, 0.06), 0 1px 2px rgba(35, 31, 29, 0.04);
+    --sx-shadow-md: 0 8px 24px rgba(35, 31, 29, 0.08), 0 2px 6px rgba(35, 31, 29, 0.04);
+    --sx-shadow-lg: 0 18px 48px rgba(35, 31, 29, 0.12), 0 4px 12px rgba(35, 31, 29, 0.05);
+    --sx-shadow-accent: 0 10px 28px rgba(200, 97, 58, 0.28);
+
+    /* Motion */
+    --sx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --sx-fast: 160ms;
+    --sx-base: 260ms;
+    --sx-slow: 420ms;
+
+    /* Layout */
+    --sx-max: 1180px;
+    --sx-nav-h: 64px;
+    --sx-dock-h: 68px;
+    --sx-safe-top: env(safe-area-inset-top, 0px);
+    --sx-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+    /* ---- Legacy token bridge: everything that consumed the old glass vars
+            now receives the warm palette automatically. ---- */
+    --glass-bg:      var(--sx-surface);
+    --glass-border:  var(--sx-line);
+    --glass-shadow:  var(--sx-shadow-sm);
+    --page-gradient: var(--sx-paper);
+    --text-primary:  var(--sx-ink);
+    --text-muted:    var(--sx-muted);
+    --nav-glass:     rgba(251, 247, 242, 0.86);
+}
+
+/* The old light-mode toggle now simply equals the default. */
+html.light {
+    --glass-bg:      var(--sx-surface);
+    --glass-border:  var(--sx-line);
+    --glass-shadow:  var(--sx-shadow-sm);
+    --page-gradient: var(--sx-paper);
+    --text-primary:  var(--sx-ink);
+    --text-muted:    var(--sx-muted);
+    --nav-glass:     rgba(251, 247, 242, 0.86);
+}
+
+/* ---------- 2. Base ------------------------------------------------------ */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--sx-nav-h) + 1rem);
+}
+
+html, body {
+    background: var(--sx-bg);
+    color: var(--sx-fg);
+    overflow-x: clip;
+}
+
+body {
+    font-family: var(--sx-font-sans);
+    font-size: var(--sx-text-base);
+    line-height: 1.6;
+    font-feature-settings: 'cv11', 'ss01', 'kern';
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+}
+
+/* Media is fluid by default (canvas keeps the height Chart.js gives it) */
+img, video { max-width: 100%; height: auto; }
+svg, canvas { max-width: 100%; }
+
+/* Long words, emails and URLs wrap instead of pushing the page sideways */
+h1, h2, h3, h4, p, li, dd, td, label { overflow-wrap: anywhere; }
+
+/* Anything laid out in a grid or flex row may shrink below its content */
+main, section, article, aside, header, footer, nav, form, fieldset { min-width: 0; }
+
+/* Reduced motion respected everywhere */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+::selection { background: var(--sx-clay-soft); color: var(--sx-ink); }
+
+:focus-visible {
+    outline: 2px solid var(--sx-clay);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+/* ---------- 3. Typography ----------------------------------------------- */
+.sx-display, .sx-h1, .sx-h2, .sx-h3 {
+    font-family: var(--sx-font-serif);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.12;
+    color: var(--sx-ink);
+    font-variation-settings: 'opsz' 48, 'SOFT' 50;
+}
+.sx-display { font-size: var(--sx-text-hero); }
+.sx-h1      { font-size: var(--sx-text-4xl); }
+.sx-h2      { font-size: var(--sx-text-3xl); }
+.sx-h3      { font-size: var(--sx-text-2xl); }
+.sx-h4      { font-size: var(--sx-text-xl);  font-weight: 600; line-height: 1.25; }
+
+.sx-eyebrow {
+    font-size: var(--sx-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sx-clay);
+}
+.sx-lead  { font-size: var(--sx-text-lg); color: var(--sx-ink-2); line-height: 1.6; }
+.sx-muted { color: var(--sx-muted); }
+.sx-small { font-size: var(--sx-text-sm); }
+
+.sx-num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+}
+
+/* ---------- 4. Layout primitives ---------------------------------------- */
+.sx-container {
+    width: 100%;
+    max-width: var(--sx-max);
+    margin-inline: auto;
+    padding-inline: var(--sx-gutter);
+}
+
+.sx-stack > * + * { margin-top: var(--sx-stack-gap, var(--sx-4)); }
+
+/* Auto-fitting responsive grid: never needs a media query */
+.sx-grid {
+    display: grid;
+    gap: var(--sx-grid-gap, var(--sx-4));
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--sx-grid-min, 240px), 100%), 1fr));
+}
+.sx-grid--tight { --sx-grid-min: 150px; --sx-grid-gap: var(--sx-3); }
+.sx-grid--wide  { --sx-grid-min: 320px; }
+
+.sx-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sx-cluster-gap, var(--sx-3));
+    align-items: center;
+}
+
+.sx-split {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sx-3);
+}
+
+/* ---------- 5. Surfaces ------------------------------------------------- */
+.sx-card {
+    background: var(--sx-surface);
+    border: 1px solid var(--sx-line);
+    border-radius: var(--sx-r-lg);
+    box-shadow: var(--sx-shadow-sm);
+    padding: var(--sx-card-pad);
+    transition: box-shadow var(--sx-base) var(--sx-ease), transform var(--sx-base) var(--sx-ease);
+}
+.sx-card--flat    { box-shadow: none; }
+.sx-card--soft    { background: var(--sx-surface-2); }
+.sx-card--sage    { background: var(--sx-sage-soft); border-color: transparent; }
+.sx-card--clay    { background: var(--sx-clay-soft); border-color: transparent; }
+.sx-card--amber   { background: var(--sx-amber-soft); border-color: transparent; }
+.sx-card--lift:hover { box-shadow: var(--sx-shadow-md); transform: translateY(-2px); }
+
+.sx-divider { border: 0; border-top: 1px solid var(--sx-line); margin: var(--sx-6) 0; }
+
+/* ---------- 6. Buttons -------------------------------------------------- */
+.sx-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0.7rem 1.35rem;
+    border-radius: var(--sx-r-pill);
+    font-weight: 600;
+    font-size: var(--sx-text-sm);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background var(--sx-fast) var(--sx-ease),
+                color var(--sx-fast) var(--sx-ease),
+                box-shadow var(--sx-base) var(--sx-ease),
+                transform var(--sx-fast) var(--sx-ease);
+}
+.sx-btn:active { transform: translateY(1px) scale(0.99); }
+.sx-btn:disabled, .sx-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+
+.sx-btn--primary { background: var(--sx-clay); color: #fff; box-shadow: var(--sx-shadow-accent); }
+.sx-btn--primary:hover { background: var(--sx-clay-deep); color: #fff; }
+
+.sx-btn--sage { background: var(--sx-sage); color: #fff; }
+.sx-btn--sage:hover { background: var(--sx-sage-deep); color: #fff; }
+
+.sx-btn--ink { background: var(--sx-ink); color: var(--sx-paper); }
+.sx-btn--ink:hover { background: #000; color: #fff; }
+
+.sx-btn--soft { background: var(--sx-clay-soft); color: var(--sx-clay-deep); }
+.sx-btn--soft:hover { background: #F0D4C6; }
+
+.sx-btn--ghost { background: transparent; color: var(--sx-ink); border-color: var(--sx-line-strong); }
+.sx-btn--ghost:hover { background: var(--sx-surface-2); border-color: var(--sx-ink-2); }
+
+.sx-btn--danger { background: var(--sx-danger); color: #fff; }
+.sx-btn--danger:hover { background: #9B382F; color: #fff; }
+
+.sx-btn--quiet { background: transparent; color: var(--sx-muted); padding-inline: 0.75rem; min-height: 40px; }
+.sx-btn--quiet:hover { color: var(--sx-ink); background: var(--sx-paper-deep); }
+
+.sx-btn--lg { min-height: 54px; padding: 0.9rem 1.8rem; font-size: var(--sx-text-base); }
+.sx-btn--sm { min-height: 38px; padding: 0.45rem 1rem; font-size: var(--sx-text-xs); }
+.sx-btn--block { width: 100%; }
+.sx-btn--icon { width: 44px; min-width: 44px; padding: 0; }
+
+/* ---------- 7. Form fields ---------------------------------------------- */
+.sx-field { display: flex; flex-direction: column; gap: 0.45rem; }
+.sx-label {
+    font-size: var(--sx-text-sm);
+    font-weight: 600;
+    color: var(--sx-ink-2);
+}
+.sx-input, .sx-select, .sx-textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.95rem;
+    font: inherit;
+    font-size: 16px; /* prevents iOS zoom on focus */
+    color: var(--sx-ink);
+    background: var(--sx-surface);
+    border: 1px solid var(--sx-line-strong);
+    border-radius: var(--sx-r-md);
+    box-shadow: var(--sx-shadow-xs);
+    transition: border-color var(--sx-fast), box-shadow var(--sx-fast);
+}
+.sx-input::placeholder { color: var(--sx-muted-2); }
+.sx-select { padding-right: 2.5rem; }
+.sx-input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.sx-input[type="number"]::-webkit-outer-spin-button,
+.sx-input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sx-input:focus, .sx-select:focus, .sx-textarea:focus {
+    outline: none;
+    border-color: var(--sx-clay);
+    box-shadow: 0 0 0 4px var(--sx-clay-tint);
+}
+.sx-textarea { min-height: 110px; resize: vertical; }
+.sx-help  { font-size: var(--sx-text-xs); color: var(--sx-muted); }
+.sx-error { font-size: var(--sx-text-xs); color: var(--sx-danger); font-weight: 500; }
+
+/* Checkbox / toggle row */
+.sx-check { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 32px; font-size: var(--sx-text-sm); color: var(--sx-ink-2); cursor: pointer; }
+.sx-check input[type="checkbox"] {
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--sx-line-strong);
+    color: var(--sx-clay);
+}
+.sx-check input[type="checkbox"]:focus { --tw-ring-color: var(--sx-clay); }
+
+/* ---------- 8. Pills, badges, progress ---------------------------------- */
+.sx-pill {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--sx-r-pill);
+    font-size: var(--sx-text-xs);
+    font-weight: 600;
+    background: var(--sx-paper-deep);
+    color: var(--sx-ink-2);
+    white-space: nowrap;
+}
+.sx-pill--sage  { background: var(--sx-sage-soft);  color: var(--sx-sage-deep); }
+.sx-pill--clay  { background: var(--sx-clay-soft);  color: var(--sx-clay-deep); }
+.sx-pill--amber { background: var(--sx-amber-soft); color: #8A5E1C; }
+.sx-pill--danger{ background: var(--sx-danger-soft);color: var(--sx-danger); }
+
+.sx-progress {
+    width: 100%; height: 10px;
+    background: var(--sx-paper-deep);
+    border-radius: var(--sx-r-pill);
+    overflow: hidden;
+}
+.sx-progress > span {
+    display: block; height: 100%;
+    background: var(--sx-sage);
+    border-radius: inherit;
+    transition: width var(--sx-slow) var(--sx-ease);
+}
+.sx-progress--warn > span   { background: var(--sx-amber); }
+.sx-progress--danger > span { background: var(--sx-danger); }
+
+/* ---------- 9. Stat tile ------------------------------------------------ */
+.sx-stat {
+    display: flex; flex-direction: column; gap: 0.25rem;
+    padding: var(--sx-card-pad);
+    background: var(--sx-surface);
+    border: 1px solid var(--sx-line);
+    border-radius: var(--sx-r-lg);
+    min-width: 0;
+}
+.sx-stat__label { font-size: var(--sx-text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sx-muted); }
+.sx-stat__value { font-family: var(--sx-font-serif); font-size: var(--sx-text-3xl); line-height: 1; color: var(--sx-ink); font-variant-numeric: tabular-nums; }
+.sx-stat__hint  { font-size: var(--sx-text-sm); color: var(--sx-muted); }
+
+/* ---------- 10. Utilities ----------------------------------------------- */
+.sx-skip-link {
+    position: fixed; top: 0.5rem; left: 0.5rem; z-index: 100;
+    padding: 0.6rem 1rem; border-radius: var(--sx-r-pill);
+    background: var(--sx-ink); color: var(--sx-paper); font-weight: 600; text-decoration: none;
+    transform: translateY(-200%);
+}
+.sx-skip-link:focus { transform: none; }
+
+.sx-visually-hidden {
+    position: absolute !important; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.sx-scroll-x {
+    display: flex; gap: var(--sx-3);
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    padding-bottom: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+.sx-scroll-x > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+/* Breakpoint helpers: a single, consistent set. */
+@media (max-width: 639.98px)  { .sx-hide-sm { display: none !important; } }
+@media (min-width: 640px)     { .sx-only-sm { display: none !important; } }
+@media (max-width: 1023.98px) { .sx-hide-md { display: none !important; } }
+@media (min-width: 1024px)    { .sx-only-md { display: none !important; } }

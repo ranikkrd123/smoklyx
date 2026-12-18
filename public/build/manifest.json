@@ -1,0 +1,88 @@
+{
+  "_pwa-BDXQjGFf.css": {
+    "file": "assets/pwa-BDXQjGFf.css",
+    "src": "_pwa-BDXQjGFf.css"
+  },
+  "_pwa-BENhomiA.js": {
+    "file": "assets/pwa-BENhomiA.js",
+    "name": "pwa",
+    "css": [
+      "assets/pwa-BDXQjGFf.css"
+    ]
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-DF_hZ-2v.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-DsgDjQuB.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_pwa-BENhomiA.js"
+    ]
+  },
+  "resources/js/dashboard-premium.js": {
+    "file": "assets/dashboard-premium-bHEXQ0U5.js",
+    "name": "dashboard-premium",
+    "src": "resources/js/dashboard-premium.js",
+    "isEntry": true,
+    "css": [
+      "assets/dashboard-premium-DKV_g1D1.css"
+    ]
+  },
+  "resources/js/dashboard-tour.js": {
+    "file": "assets/dashboard-tour-B63qOHS2.js",
+    "name": "dashboard-tour",
+    "src": "resources/js/dashboard-tour.js",
+    "isEntry": true,
+    "css": [
+      "assets/dashboard-tour-Deomjlrx.css"
+    ]
+  },
+  "resources/js/frontend-landing.js": {
+    "file": "assets/frontend-landing-ChQFsSqD.js",
+    "name": "frontend-landing",
+    "src": "resources/js/frontend-landing.js",
+    "isEntry": true,
+    "css": [
+      "assets/frontend-landing-CjT79WCa.css"
+    ]
+  },
+  "resources/js/next-gen-habit.js": {
+    "file": "assets/next-gen-habit-Ag6bKVhy.js",
+    "name": "next-gen-habit",
+    "src": "resources/js/next-gen-habit.js",
+    "isEntry": true,
+    "css": [
+      "assets/next-gen-habit-B_BjOWDw.css"
+    ]
+  },
+  "resources/js/profile-premium.js": {
+    "file": "assets/profile-premium-B8bhLVeN.js",
+    "name": "profile-premium",
+    "src": "resources/js/profile-premium.js",
+    "isEntry": true,
+    "css": [
+      "assets/profile-premium-DZHTEtMk.css"
+    ]
+  },
+  "resources/js/register-premium.js": {
+    "file": "assets/register-premium-CHcWvhVy.js",
+    "name": "register-premium",
+    "src": "resources/js/register-premium.js",
+    "isEntry": true,
+    "imports": [
+      "_pwa-BENhomiA.js"
+    ],
+    "css": [
+      "assets/register-premium-CQjYncdf.css"
+    ]
+  }
+}

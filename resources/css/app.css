@@ -1,0 +1,20 @@
+/*
+ * Smokly X — stylesheet entry.
+ *
+ * Order matters and is the whole override strategy:
+ *   1. Tailwind base (preflight)
+ *   2. design-system  — tokens, base elements, sx-* primitives
+ *   3. glass / shell  — shared components and app chrome
+ *   4. Tailwind components + utilities (so a utility in markup always wins)
+ *
+ * Page-specific sheets (dashboard, landing, auth, profile) are imported by
+ * their own JS entry and only loaded on the page that needs them.
+ */
+@import 'tailwindcss/base';
+
+@import './design-system.css';
+@import './glass.css';
+@import './shell.css';
+
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';

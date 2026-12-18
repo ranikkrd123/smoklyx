@@ -1,0 +1,273 @@
+/*
+ * App chrome: top bar, mobile dock, footer, flash messages.
+ * One breakpoint decides the navigation model: below 1024px the links move
+ * from the top bar into the bottom dock.
+ */
+
+/* ---------- Top bar ------------------------------------------------------ */
+.sx-topbar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 40;
+    padding-top: var(--sx-safe-top);
+    background: rgba(251, 247, 242, 0.88);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid var(--sx-line);
+}
+
+.sx-topbar__inner {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.5rem, 0.2rem + 1.5vw, 1.5rem);
+    height: var(--sx-nav-h);
+    max-width: var(--sx-max);
+    margin-inline: auto;
+    padding-inline: var(--sx-gutter);
+}
+
+.sx-brand {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    min-height: 44px;
+    text-decoration: none;
+}
+
+.sx-topbar__links {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+    margin-inline: auto;
+    min-width: 0;
+}
+
+.sx-navlink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--sx-r-pill);
+    color: var(--sx-ink-2);
+    font-size: var(--sx-text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background var(--sx-fast) var(--sx-ease), color var(--sx-fast) var(--sx-ease);
+}
+.sx-navlink:hover { background: var(--sx-paper-deep); color: var(--sx-ink); }
+.sx-navlink[aria-current="page"] { background: var(--sx-clay-soft); color: var(--sx-clay-deep); font-weight: 600; }
+
+.sx-topbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: auto;
+    flex: none;
+}
+
+.sx-topbar__quick { display: none; align-items: center; gap: 0.4rem; margin-right: 0.35rem; }
+
+.sx-iconbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    border-radius: 50%;
+    color: var(--sx-ink-2);
+    background: transparent;
+    cursor: pointer;
+    transition: background var(--sx-fast) var(--sx-ease), color var(--sx-fast) var(--sx-ease);
+}
+.sx-iconbtn:hover { background: var(--sx-paper-deep); color: var(--sx-ink); }
+.sx-iconbtn--danger:hover { background: var(--sx-danger-soft); color: var(--sx-danger); }
+.sx-iconbtn svg { width: 1.2rem; height: 1.2rem; }
+
+.sx-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--sx-clay-soft);
+    color: var(--sx-clay-deep);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1px rgba(168, 77, 43, 0.18);
+    transition: box-shadow var(--sx-fast) var(--sx-ease);
+}
+.sx-avatar:hover { box-shadow: inset 0 0 0 2px var(--sx-clay); }
+
+/* "Install app" lives in the bar and only appears when the browser offers it */
+#pwa-install-btn { display: none; }
+#pwa-install-btn.is-visible { display: inline-flex; }
+#pwa-install-btn .sx-topbar__install-label { display: none; }
+
+@media (min-width: 1024px) {
+    .sx-topbar__links { display: flex; }
+    .sx-topbar__quick { display: flex; }
+    .sx-topbar__mind  { display: none; }
+    #pwa-install-btn.is-visible { width: auto; padding: 0 0.9rem; border-radius: var(--sx-r-pill); gap: 0.4rem; font-size: var(--sx-text-xs); font-weight: 600; }
+    #pwa-install-btn .sx-topbar__install-label { display: inline; }
+}
+
+/* ---------- Flash / validation messages ---------------------------------- */
+.sx-flash {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding: 0.8rem 1rem;
+    border-radius: var(--sx-r-md);
+    background: var(--sx-sage-soft);
+    color: var(--sx-sage-deep);
+    font-size: var(--sx-text-sm);
+    font-weight: 500;
+}
+.sx-flash--error { background: var(--sx-danger-soft); color: #7C2D26; }
+.sx-flash ul { margin: 0; padding-left: 1.1rem; list-style: disc; }
+
+/* ---------- Footer ------------------------------------------------------- */
+.sx-footer {
+    margin-top: clamp(2rem, 1rem + 4vw, 4rem);
+    border-top: 1px solid var(--sx-line);
+    background: rgba(243, 236, 227, 0.55);
+}
+.sx-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    max-width: var(--sx-max);
+    margin-inline: auto;
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem) var(--sx-gutter);
+    color: var(--sx-muted);
+    font-size: var(--sx-text-sm);
+}
+.sx-footer__motto { font-family: var(--sx-font-serif); font-style: italic; color: var(--sx-ink-2); }
+.sx-footer__links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.sx-footer__links a { color: var(--sx-muted); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+.sx-footer__links a:hover { color: var(--sx-clay-deep); text-decoration: underline; }
+.sx-footer__note { width: 100%; font-size: var(--sx-text-xs); color: var(--sx-muted-2); }
+
+/* ---------- Mobile dock -------------------------------------------------- */
+.mobile-bottom-dock {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 45;
+    padding-bottom: var(--sx-safe-bottom);
+    background: rgba(255, 255, 255, 0.96);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--sx-line);
+    box-shadow: 0 -6px 24px rgba(35, 31, 29, 0.06);
+}
+.mobile-bottom-dock__inner { max-width: 34rem; margin-inline: auto; padding-inline: 0.25rem; }
+.mobile-bottom-dock__track {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    height: var(--sx-dock-h);
+}
+
+.mobile-nav-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 32px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--sx-clay);
+    pointer-events: none;
+}
+
+.mobile-nav-item {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    min-width: 0;
+    padding: 0.35rem 0.1rem;
+    color: var(--sx-muted);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--sx-fast) var(--sx-ease);
+}
+.mobile-nav-item > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mobile-nav-item svg { width: 1.35rem; height: 1.35rem; stroke-width: 1.9; }
+.mobile-nav-item--active { color: var(--sx-clay-deep); }
+
+/* Centre "log" button: part of the dock, so it never floats over content */
+.mobile-smoke-fab-wrap {
+    flex: 0 0 4.5rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+.mobile-smoke-fab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    margin-top: -1.15rem;
+    border-radius: 50%;
+    border: 4px solid var(--sx-paper);
+    background: var(--sx-clay);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(200, 97, 58, 0.35);
+    transition: background var(--sx-fast) var(--sx-ease);
+}
+.mobile-smoke-fab svg { width: 1.5rem; height: 1.5rem; }
+.mobile-smoke-fab:hover:not(:disabled) { background: var(--sx-clay-deep); }
+.mobile-smoke-fab:disabled { background: var(--sx-muted-2); box-shadow: none; cursor: not-allowed; }
+
+/* Leave room for the dock so the last card and the footer are never covered */
+body.has-mobile-dock { padding-bottom: calc(var(--sx-dock-h) + var(--sx-safe-bottom)); }
+
+@media (min-width: 1024px) {
+    .mobile-bottom-dock { display: none; }
+    body.has-mobile-dock { padding-bottom: 0; }
+}
+
+/* Signed-in phones get the install sheet, so the bar icon would only crowd it */
+@media (max-width: 1023.98px) {
+    body.has-mobile-dock #pwa-install-btn.is-visible { display: none; }
+}
+
+@media (max-width: 359.98px) {
+    .mobile-nav-item { font-size: 0.6rem; }
+    .mobile-smoke-fab-wrap { flex-basis: 4rem; }
+    .sx-topbar__actions { gap: 0.15rem; }
+    .sx-topbar__inner { padding-inline: 0.75rem; gap: 0.35rem; }
+    .sx-topbar .brand-wordmark { font-size: 1.08rem; gap: 0.4rem; }
+    .sx-topbar .brand-wordmark__mark { width: 1.6rem; height: 1.6rem; }
+    .sx-iconbtn { width: 38px; height: 38px; }
+    .sx-avatar { width: 36px; height: 36px; }
+    .sx-topbar .sx-btn--sm { padding-inline: 0.75rem; }
+    .sx-topbar .sx-navlink { padding-inline: 0.5rem; }
+}
+
+/* ---------- Guest (Breeze) card pages ------------------------------------ */
+.sx-guest {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: calc(var(--sx-nav-h) + 1.5rem) var(--sx-gutter) 2.5rem;
+}
+.sx-guest__card { width: 100%; max-width: 28rem; padding: clamp(1.25rem, 1rem + 2vw, 2.25rem); }

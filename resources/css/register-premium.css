@@ -1,0 +1,129 @@
+/*
+ * Sign-in pages (login, register, forgot password).
+ * Two columns from 960px up; a single calm column below that.
+ */
+.sx-auth {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100dvh;
+}
+
+/* ---- Left: the reassuring note ---- */
+.sx-auth__aside {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(2rem, 1rem + 3vw, 3.5rem);
+    background:
+        radial-gradient(34rem 22rem at 100% 0%, rgba(200, 97, 58, 0.16), transparent 65%),
+        radial-gradient(30rem 22rem at 0% 100%, rgba(95, 122, 92, 0.18), transparent 65%),
+        var(--sx-paper-deep);
+    border-right: 1px solid var(--sx-line);
+}
+.sx-auth__note { max-width: 30rem; }
+.sx-auth__headline {
+    margin-top: 0.9rem;
+    font-family: var(--sx-font-serif);
+    font-weight: 500;
+    font-size: clamp(2rem, 1.2rem + 2.2vw, 3.1rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--sx-ink);
+}
+.sx-auth__sub { margin-top: 1.1rem; font-size: var(--sx-text-lg); color: var(--sx-ink-2); line-height: 1.6; }
+.sx-auth__points { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; color: var(--sx-ink-2); font-size: var(--sx-text-sm); }
+.sx-auth__points li { display: flex; align-items: center; gap: 0.7rem; }
+.sx-auth__points svg { width: 1.1rem; height: 1.1rem; flex: none; color: var(--sx-sage-deep); }
+
+/* ---- Right: the form ---- */
+.sx-auth__main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: max(1.5rem, var(--sx-safe-top)) var(--sx-gutter) max(2rem, var(--sx-safe-bottom));
+    min-width: 0;
+}
+.sx-auth__brand-mobile { align-self: center; }
+.sx-auth__card {
+    width: 100%;
+    max-width: 27rem;
+    padding: clamp(1.35rem, 1rem + 2vw, 2.25rem);
+    background: var(--sx-surface);
+    border: 1px solid var(--sx-line);
+    border-radius: var(--sx-r-xl);
+    box-shadow: var(--sx-shadow-md);
+}
+.sx-auth__title {
+    margin-top: 0.5rem;
+    font-family: var(--sx-font-serif);
+    font-weight: 500;
+    font-size: var(--sx-text-3xl);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--sx-ink);
+}
+.sx-auth__lead { margin-top: 0.5rem; color: var(--sx-muted); font-size: var(--sx-text-sm); }
+.sx-auth__form { display: grid; gap: 1.1rem; margin-top: 1.5rem; }
+.sx-auth__card > .sx-flash { margin: 1.25rem 0 0; }
+
+.sx-auth__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.sx-auth__link,
+.sx-auth__switch a,
+.sx-auth__back a {
+    color: var(--sx-clay-deep);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(168, 77, 43, 0.35);
+    text-underline-offset: 3px;
+}
+.sx-auth__link { font-size: var(--sx-text-sm); min-height: 32px; display: inline-flex; align-items: center; }
+.sx-auth__link:hover,
+.sx-auth__switch a:hover,
+.sx-auth__back a:hover { text-decoration-color: currentColor; }
+
+.sx-auth__fine { text-align: center; font-size: var(--sx-text-xs); color: var(--sx-muted); font-style: italic; font-family: var(--sx-font-serif); }
+.sx-auth__switch { margin-top: 1.5rem; text-align: center; font-size: var(--sx-text-sm); color: var(--sx-muted); }
+.sx-auth__back { font-size: var(--sx-text-sm); }
+.sx-auth__back a { color: var(--sx-muted); font-weight: 500; text-decoration: none; }
+
+.sx-auth__divider {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 1.4rem 0 1rem;
+    color: var(--sx-muted-2);
+    font-size: var(--sx-text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+.sx-auth__divider::before,
+.sx-auth__divider::after { content: ''; flex: 1; height: 1px; background: var(--sx-line); }
+
+/* Input with a trailing button (show password) */
+.sx-inputwrap { position: relative; }
+.sx-inputwrap .sx-input { padding-right: 3.1rem; }
+.sx-inputwrap__btn {
+    position: absolute;
+    top: 50%;
+    right: 0.3rem;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    color: var(--sx-muted);
+    cursor: pointer;
+}
+.sx-inputwrap__btn:hover { background: var(--sx-paper-deep); color: var(--sx-ink); }
+.sx-inputwrap__btn svg { width: 1.15rem; height: 1.15rem; }
+
+@media (min-width: 960px) {
+    .sx-auth { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+    .sx-auth__aside { display: flex; }
+    .sx-auth__brand-mobile { display: none; }
+}

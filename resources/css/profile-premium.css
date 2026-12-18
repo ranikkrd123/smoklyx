@@ -1,0 +1,49 @@
+/* Profile page. */
+.profile-premium-root { max-width: 46rem; margin-inline: auto; }
+.profile-premium-root > * + * { margin-top: clamp(1rem, 0.75rem + 1vw, 1.5rem); }
+
+.profile-premium-hero { background: var(--sx-clay-soft); border-color: transparent; box-shadow: none; }
+.profile-premium-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: var(--sx-surface);
+    color: var(--sx-clay-deep);
+    font-family: var(--sx-font-serif);
+    font-size: 1.6rem;
+    font-weight: 500;
+    box-shadow: var(--sx-shadow-sm);
+}
+
+.profile-premium-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.95rem;
+    font-size: 16px;
+    color: var(--sx-ink);
+    background: var(--sx-surface);
+    border: 1px solid var(--sx-line-strong);
+    border-radius: var(--sx-r-md);
+    box-shadow: var(--sx-shadow-xs);
+    transition: border-color var(--sx-fast), box-shadow var(--sx-fast);
+}
+.profile-premium-input::placeholder { color: var(--sx-muted-2); }
+.profile-premium-input:focus { outline: none; border-color: var(--sx-clay); box-shadow: 0 0 0 4px var(--sx-clay-tint); }
+.profile-premium-label { display: block; margin-bottom: 0.4rem; font-size: var(--sx-text-sm); font-weight: 600; color: var(--sx-ink-2); }
+
+.profile-premium-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.9rem;
+    background: var(--sx-clay-soft);
+    color: var(--sx-clay-deep);
+}
+.profile-premium-danger-zone { background: #FDF6F5; border-color: rgba(184, 71, 61, 0.3); }
