@@ -19,11 +19,11 @@ export const config = {
     cookieName: 'smoklyx_session',
     cookieSecure: bool(env.COOKIE_SECURE, env.NODE_ENV === 'production'),
     db: {
-        host: env.DB_HOST || '127.0.0.1',
-        port: Number(env.DB_PORT || 3306),
-        name: env.DB_NAME || 'cigragrate_db',
-        user: env.DB_USER || 'root',
-        password: env.DB_PASSWORD || '',
+        host: env.DB_HOST || env.MYSQL_HOST || '127.0.0.1',
+        port: Number(env.DB_PORT || env.MYSQL_PORT || 3306),
+        name: env.DB_NAME || env.DB_DATABASE || env.MYSQL_DATABASE || 'cigragrate_db',
+        user: env.DB_USER || env.DB_USERNAME || env.MYSQL_USER || 'root',
+        password: env.DB_PASSWORD || env.DB_PASS || env.MYSQL_PASSWORD || '',
     },
     mail: {
         host: env.MAIL_HOST || '',
