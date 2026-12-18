@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import AppShell from './components/AppShell.jsx';
 import { Splash, PwaStatus, MobileInstallPrompt } from './components/Pwa.jsx';
-import { useAuth, isAdmin, isSuperAdmin } from './lib/auth.jsx';
+import { useAuth, isAdmin, isSuperAdmin, forgetUser } from './lib/auth.jsx';
 import { setUnauthorizedHandler } from './lib/api.js';
 import Landing from './pages/Landing.jsx';
 import { Login, Register, ForgotPassword, ResetPassword } from './pages/Auth.jsx';
@@ -12,6 +12,8 @@ const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const History = lazy(() => import('./pages/History.jsx'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
+const Notifications = lazy(() => import('./pages/Notifications.jsx'));
+const NotificationSettings = lazy(() => import('./pages/NotificationSettings.jsx'));
 const adminPage = (name) => lazy(() => import('./pages/Admin.jsx').then((m) => ({ default: m[name] })));
 const AdminUsers = adminPage('AdminUsers');
 const AdminTop = adminPage('AdminTop');
@@ -54,11 +56,22 @@ export default function App() {
     // A session that ends while the app is open sends the person back to sign in.
     useEffect(() => {
         setUnauthorizedHandler(() => {
+            forgetUser();
             setUser(null);
             navigate('/login');
         });
         return () => setUnauthorizedHandler(null);
     }, [navigate, setUser]);
+
+    // Tapping a notification brings the app forward and opens the page it points to.
+    useEffect(() => {
+        const go = (e) => {
+            const url = String(e.detail?.url || '');
+            if (url.startsWith('/') && !url.startsWith('//')) navigate(url);
+        };
+        window.addEventListener('smoklyx:navigate', go);
+        return () => window.removeEventListener('smoklyx:navigate', go);
+    }, [navigate]);
 
     if (!ready) return <Splash />;
 
@@ -77,6 +90,8 @@ export default function App() {
                         <Route path="/history" element={<History />} />
                         <Route path="/leaderboard" element={<Leaderboard />} />
                         <Route path="/profile" element={<Profile />} />
+                        <Route path="/notifications" element={<Notifications />} />
+                        <Route path="/notifications/settings" element={<NotificationSettings />} />
                         <Route element={<Protected allow={isAdmin} />}>
                             <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
                             <Route path="/admin/users" element={<AdminUsers />} />

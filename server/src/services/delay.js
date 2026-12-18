@@ -3,6 +3,7 @@ import { parse, iso, sqlDateTime, round } from '../time.js';
 import { addXp, REASON_DELAY_STREAK_BONUS, REASON_DELAY_SUCCESS } from './xp.js';
 import { grant } from './achievements.js';
 import { getSettings, saveSettings } from './settings.js';
+import { afterDelayWon } from './alerts.js';
 
 const CLEARED = { delay_locked_until: null, delay_started_at: null, delay_planned_minutes: null };
 
@@ -31,6 +32,7 @@ async function finalizeSuccess(userId, settings, planned, fromExpiry) {
     if (streak >= 7) await grant(userId, 'delay_streak_7');
 
     await saveSettings(userId, { ...CLEARED, delay_streak_count: streak });
+    await afterDelayWon(userId, { plannedMinutes: Math.max(1, planned), streak, xp: xpGain, startedAt: settings.delay_started_at });
     return { ok: true, xp_gained: xpGain, streak };
 }
 

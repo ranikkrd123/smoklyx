@@ -42,6 +42,14 @@ export const config = {
         privateKey: env.VAPID_PRIVATE_KEY || '',
         subject: env.VAPID_SUBJECT || 'mailto:hello@example.com',
     },
+    push: {
+        // The background job that sends reminders. Switch it off on all but one copy of the app if you run several.
+        scheduler: bool(env.SCHEDULER_ENABLED, true),
+        // Lets an outside timer (a host's cron job) run the reminders: GET /api/cron/tick with this key.
+        cronSecret: env.CRON_SECRET || '',
+        // Extra push-service hosts to accept besides the browsers' own, comma separated. Normally empty.
+        extraHosts: (env.PUSH_EXTRA_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean),
+    },
 };
 
 if (!config.jwtSecret) {

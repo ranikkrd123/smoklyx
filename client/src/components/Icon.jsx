@@ -4,6 +4,7 @@ import {
     CircleHelp, House, Hourglass, Key, LayoutDashboard, LayoutGrid, LifeBuoy, Lightbulb, Lock, LogOut, MessageCircle,
     Moon, MousePointerClick, PenLine, ChartPie, CirclePlay, Plus, Shield, ShieldCheck, Smartphone, Snowflake,
     Sparkles, Target, Timer, Trash2, TrendingDown, TrendingUp, User, Users, Wallet, Wind, CirclePlus, CalendarDays,
+    Bell, CloudOff, RefreshCw, Settings,
 } from 'lucide-react';
 
 // Icons are looked up by the short names the data and markup use.
@@ -19,7 +20,8 @@ const ICONS = {
     'play-circle': CirclePlay, plus: Plus, shield: Shield, 'shield-check': ShieldCheck, smartphone: Smartphone,
     snowflake: Snowflake, sparkles: Sparkles, target: Target, timer: Timer, 'trash-2': Trash2,
     'trending-down': TrendingDown, 'trending-up': TrendingUp, user: User, users: Users, wallet: Wallet, wind: Wind,
-    'plus-circle': CirclePlus, 'calendar-days': CalendarDays,
+    'plus-circle': CirclePlus, 'calendar-days': CalendarDays, bell: Bell, 'cloud-off': CloudOff,
+    'refresh-cw': RefreshCw, settings: Settings,
 };
 
 /** A decorative icon. Unknown names fall back to the badge icon rather than breaking the page. */

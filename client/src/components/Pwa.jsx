@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../lib/store.js';
 import { useAuth } from '../lib/auth.jsx';
 import { BrandMark } from './Brand.jsx';
+import Icon from './Icon.jsx';
 import {
-    pwaState, promptInstall, subscribePush, getVapidKey, bannerSnoozed, snoozeBanner, isMobileViewport, isStandalone,
+    pwaState, promptInstall, subscribePush, resyncPush, getVapidKey, pushSupport, bannerSnoozed, snoozeBanner, isMobileViewport, isStandalone,
     isLikelyIOS, hasDeferredInstall, IOS_HINT,
 } from '../lib/pwa.js';
 import '../styles/pwa.css';
@@ -36,9 +37,21 @@ export function Splash() {
 
 /** Offline notice and short confirmations. */
 export function PwaStatus() {
-    const { online, toast } = useStore(pwaState);
+    const { online, toast, pending, syncing, justSynced } = useStore(pwaState);
+    // Logs saved on this device: how many are waiting, when they are going out, and when they have arrived.
+    const pill = syncing
+        ? { cls: ' is-visible is-syncing', icon: 'refresh-cw', text: 'Syncing your offline logs…' }
+        : pending > 0
+          ? { cls: ' is-visible', icon: 'cloud-off', text: `${pending} ${pending === 1 ? 'log' : 'logs'} waiting to sync` }
+          : justSynced
+            ? { cls: ' is-visible is-done', icon: 'check-circle', text: 'All logs synced' }
+            : { cls: '', icon: 'check-circle', text: '' };
     return (
         <>
+            <div id="pwa-sync-pill" role="status" className={pill.cls.trim()}>
+                <Icon name={pill.icon} />
+                {pill.text}
+            </div>
             <div id="pwa-offline-bar" role="status" className={online ? '' : 'is-visible'}>
                 You&apos;re offline, but tracking still works — we&apos;ll sync when you&apos;re back.
             </div>
@@ -46,6 +59,8 @@ export function PwaStatus() {
         </>
     );
 }
+
+const SHEET_SEEN_KEY = 'smoklyx-install-sheet-seen';
 
 /** On phones, a signed-in person is offered the home-screen app once in a while. */
 export function MobileInstallPrompt() {
@@ -56,11 +71,14 @@ export function MobileInstallPrompt() {
     const [canPush, setCanPush] = useState(false);
 
     useEffect(() => {
-        if (!user || !swReady || !isMobileViewport() || isStandalone() || bannerSnoozed()) return undefined;
+        // Offered once per visit at most, and never pushed: "Maybe later" puts it away for ten days.
+        if (!user || !swReady || !isMobileViewport() || isStandalone() || bannerSnoozed() || sessionStorage.getItem(SHEET_SEEN_KEY)) return undefined;
         let cancelled = false;
-        getVapidKey().then((k) => !cancelled && setCanPush(!!k));
+        // Offer notifications only where they can be switched on and are not on already.
+        getVapidKey().then((k) => !cancelled && setCanPush(!!k && pushSupport() === 'ok' && Notification.permission === 'default'));
         const t = setTimeout(() => {
             if (cancelled) return;
+            sessionStorage.setItem(SHEET_SEEN_KEY, '1');
             setOpen(true);
             requestAnimationFrame(() => setShown(true));
         }, 2800);
@@ -70,11 +88,11 @@ export function MobileInstallPrompt() {
         };
     }, [user, swReady]);
 
-    // Signed-in people also get push switched on quietly once they have allowed it before.
+    // If this person allowed notifications on this device before, make sure the server still has it.
     useEffect(() => {
         if (!user || !swReady) return undefined;
         const t = setTimeout(() => {
-            if ('Notification' in window && Notification.permission === 'granted') subscribePush();
+            resyncPush();
         }, 4000);
         return () => clearTimeout(t);
     }, [user, swReady]);
@@ -94,7 +112,7 @@ export function MobileInstallPrompt() {
                 <div className="pwa-mobile-prompt__actions">
                     <button type="button" className="pwa-mobile-prompt__btn pwa-mobile-prompt__btn--primary" onClick={() => promptInstall()}>Install app</button>
                     {canPush ? (
-                        <button type="button" className="pwa-mobile-prompt__btn pwa-mobile-prompt__btn--secondary" onClick={() => subscribePush()}>Enable notifications</button>
+                        <button type="button" className="pwa-mobile-prompt__btn pwa-mobile-prompt__btn--secondary" onClick={() => subscribePush().then((r) => r.ok && setCanPush(false))}>Enable notifications</button>
                     ) : null}
                     <button type="button" className="pwa-mobile-prompt__btn pwa-mobile-prompt__btn--ghost" onClick={later}>Maybe later</button>
                 </div>

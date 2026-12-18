@@ -4,9 +4,9 @@ import gsap from 'gsap';
 import Modal from '../components/Modal.jsx';
 import { useAlert } from '../components/Alert.jsx';
 import { api } from '../lib/api.js';
-import { useAuth } from '../lib/auth.jsx';
+import { useAuth, DASH_CACHE_KEY } from '../lib/auth.jsx';
 import { dashActions } from '../lib/store.js';
-import { postOrQueue, showLocalNotification } from '../lib/pwa.js';
+import { postOrQueue, showLocalNotification, showToast } from '../lib/pwa.js';
 import { PageState } from '../lib/page.jsx';
 import { useTitle, prefersReducedMotion } from '../lib/hooks.js';
 import { DashContext, lockTimeMs, lockReason, playBeep } from './dashboard/shared.jsx';
@@ -18,7 +18,6 @@ import '../styles/dashboard-premium.css';
 
 const TRIGGERS = [['stress', 'Stress'], ['boredom', 'Boredom'], ['after_food', 'After food'], ['social', 'Social'], ['habit', 'Habit']];
 const LOCK_FIELDS = ['panic_locked_until', 'focus_locked_until', 'delay_locked_until'];
-const REMINDER_EVERY_MS = 45 * 60 * 1000;
 
 function TriggerModal({ open, onClose, onPick }) {
     return (
@@ -113,12 +112,33 @@ export default function Dashboard() {
     const [success, setSuccess] = useState(null);
     const [, tick] = useState(0);
 
+    const userId = user?.id;
     const loadPage = useCallback(async () => {
-        const data = await api.get('/api/pages/dashboard');
+        let data;
+        try {
+            data = await api.get('/api/pages/dashboard');
+            // Kept on the device so the dashboard can open, and a cigarette be logged, with no connection.
+            try {
+                localStorage.setItem(DASH_CACHE_KEY, JSON.stringify({ userId, data }));
+            } catch {
+                /* storage full or private mode */
+            }
+        } catch (err) {
+            if (err.status !== 0) throw err;
+            let saved = null;
+            try {
+                saved = JSON.parse(localStorage.getItem(DASH_CACHE_KEY) || 'null');
+            } catch {
+                /* unreadable */
+            }
+            if (!saved || saved.userId !== userId) throw err;
+            // Offline: the last numbers we saw. The guided tour waits for a connection.
+            data = { ...saved.data, needsTour: false };
+        }
         const { dashboard, ...rest } = data;
         setPage(rest);
         return dashboard;
-    }, []);
+    }, [userId]);
 
     useEffect(() => {
         let cancelled = false;
@@ -148,13 +168,14 @@ export default function Dashboard() {
             }
             if (typeof data.today === 'undefined') return;
 
-            const { alert: limitAlert, sound_alert: sound, delay_completed: won, delay_broke: broke, delay_xp_gained: xp, delay_streak: streak, ...numbers } = data;
+            const { alert: limitAlert, sound_alert: sound, limit_pushed: pushed, delay_completed: won, delay_broke: broke, delay_xp_gained: xp, delay_streak: streak, ...numbers } = data;
             setD((prev) => ({ ...prev, ...numbers }));
 
             if (limitAlert === 'limit' || limitAlert === 'over') {
                 alert(limitAlert === 'limit' ? '🚨 Limit reached' : '⚠️ You exceeded your limit');
                 if (sound) playBeep();
-                showLocalNotification('Smokly X', limitAlert === 'limit' ? 'Limit reached' : 'You exceeded your limit');
+                // The server pushes this alert to every device. Without push, this device shows it itself.
+                if (!pushed) showLocalNotification('Smokly X', limitAlert === 'limit' ? 'Limit reached' : 'You exceeded your limit');
             }
             if (won) setSuccess({ xp, streak });
             if (broke) setFailOpen(true);
@@ -221,7 +242,20 @@ export default function Dashboard() {
         try {
             const data = await postOrQueue('/api/cigarettes', { trigger_type: trigger });
             if (data?.__queued) {
-                alert('You’re offline — cigarette saved. It will sync when you’re online.');
+                // Counted here straight away; the server's numbers replace this once it has synced.
+                setD((prev) => {
+                    if (!prev) return prev;
+                    const todayN = prev.today + 1;
+                    const limit = prev.daily_limit;
+                    return {
+                        ...prev,
+                        today: todayN,
+                        remaining: Math.max(0, limit - todayN),
+                        progress: limit > 0 ? Math.min(100, Math.round((todayN / limit) * 1000) / 10) : 0,
+                        reminder_hint: `You have logged ${todayN} today — try to delay the next one.`,
+                    };
+                });
+                showToast('Saved on this device. It will sync when you’re back online.');
                 return;
             }
             apply(data);
@@ -268,15 +302,6 @@ export default function Dashboard() {
         window.addEventListener('smoklyx:outbox-synced', onSynced);
         return () => window.removeEventListener('smoklyx:outbox-synced', onSynced);
     }, [refresh, loadPage]);
-
-    // A gentle nudge now and then, for people who allowed notifications.
-    useEffect(() => {
-        const timer = setInterval(() => {
-            const hint = latest.current?.reminder_hint;
-            if (hint) showLocalNotification('Smokly X', hint);
-        }, REMINDER_EVERY_MS);
-        return () => clearInterval(timer);
-    }, []);
 
     // First visit: the guided tour. Loaded only when needed.
     const needsTour = !!page?.needsTour;

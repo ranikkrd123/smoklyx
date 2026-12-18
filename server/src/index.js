@@ -3,15 +3,20 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import path from 'node:path';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
 import { value } from './db.js';
-import { HttpError } from './http.js';
+import { HttpError, wrap } from './http.js';
 import { loadUser, requireAuth, requireAjax } from './auth.js';
 import authRoutes from './routes/auth.js';
 import trackingRoutes from './routes/tracking.js';
 import accountRoutes from './routes/account.js';
 import { admin, superAdmin } from './routes/admin.js';
+import notificationRoutes from './routes/notifications.js';
+import { ensureSchema, schema } from './migrate.js';
+import { startScheduler, tick } from './services/scheduler.js';
+import { pushReady } from './services/push.js';
 
 // In production the built React app is served from here too, so one process runs the whole site.
 // Hosts differ in where they leave the build, so look in each place it can end up.
@@ -59,20 +64,44 @@ api.get('/health', async (req, res) => {
     } catch (err) {
         db = err.code || 'error';
     }
-    res.json({ ok: true, db, site: siteDir ? 'ok' : 'missing' });
+    res.json({ ok: true, db, site: siteDir ? 'ok' : 'missing', notifications: schema.notifications ? 'ok' : 'missing', push: pushReady() ? 'ok' : 'not configured' });
 });
+// For hosts that put the app to sleep: an outside timer opens this once a minute to send what is due.
+// It answers only to the secret from the server's settings, compared in constant time.
+api.get(
+    '/cron/tick',
+    wrap(async (req, res) => {
+        const expected = config.push.cronSecret;
+        const given = String(req.get('x-cron-key') || req.query.key || '');
+        const same = expected.length >= 16 && given.length === expected.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+        if (!same) return res.status(404).json({ message: 'Not found.' });
+        res.json({ ok: true, ...(await tick()) });
+    }),
+);
 api.use('/auth', authRoutes);
 api.use(requireAuth);
 api.use('/admin', admin);
 api.use('/super', superAdmin);
 api.use(trackingRoutes);
 api.use(accountRoutes);
+api.use(notificationRoutes);
 api.use((req, res) => res.status(404).json({ message: 'Not found.' }));
 
 app.use('/api', api);
 
 if (siteDir) {
-    app.use(express.static(siteDir, { index: false, maxAge: config.isProd ? '1h' : 0 }));
+    app.use(
+        express.static(siteDir, {
+            index: false,
+            maxAge: config.isProd ? '1h' : 0,
+            setHeaders(res, file) {
+                const name = file.replace(/\\/g, '/');
+                // The service worker and the manifest must always be the current ones; built files carry a hash in their name.
+                if (/\/(smoklyx-sw\.js|manifest\.json|offline\.html)$/.test(name)) res.setHeader('Cache-Control', 'no-cache');
+                else if (config.isProd && name.includes('/assets/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+            },
+        }),
+    );
     app.get(/^(?!\/api\/).*/, (req, res) => res.sendFile(path.join(siteDir, 'index.html')));
 }
 
@@ -87,4 +116,9 @@ app.use((err, req, res, next) => {
 app.listen(config.port, () => {
     console.log(`${config.appName} API listening on http://localhost:${config.port}`);
     console.log(siteDir ? `Serving the site from ${siteDir}` : 'No built site found: only the API is being served.');
+    // Bring the tables up to date, then start sending what is due.
+    ensureSchema().then(() => {
+        console.log(`Push notifications: ${pushReady() ? 'on' : 'off (VAPID keys are not set)'}.`);
+        startScheduler();
+    });
 });

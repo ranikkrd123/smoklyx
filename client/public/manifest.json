@@ -3,22 +3,43 @@
     "short_name": "Smokly X",
     "description": "Mindful smoking reduction, habits, and reminders.",
     "id": "/",
-    "start_url": "/",
+    "start_url": "/dashboard",
     "scope": "/",
+    "lang": "en",
+    "dir": "ltr",
     "display": "standalone",
+    "display_override": ["standalone", "minimal-ui"],
+    "orientation": "portrait",
     "background_color": "#FBF7F2",
     "theme_color": "#FBF7F2",
-    "orientation": "portrait",
+    "categories": ["health", "lifestyle"],
+    "prefer_related_applications": false,
     "icons": [
+        { "src": "/icons/icon-72.png", "sizes": "72x72", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-96.png", "sizes": "96x96", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-128.png", "sizes": "128x128", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-144.png", "sizes": "144x144", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-152.png", "sizes": "152x152", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+        { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/icon-384.png", "sizes": "384x384", "type": "image/png", "purpose": "any" },
+        { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+        { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+        { "src": "/icons/badge-96.png", "sizes": "96x96", "type": "image/png", "purpose": "monochrome" }
+    ],
+    "shortcuts": [
         {
-            "src": "/icon-192.png",
-            "sizes": "192x192",
-            "type": "image/png"
+            "name": "Log a cigarette",
+            "short_name": "Log",
+            "url": "/dashboard?openSmoke=1",
+            "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96", "type": "image/png" }]
         },
         {
-            "src": "/icon-512.png",
-            "sizes": "512x512",
-            "type": "image/png"
+            "name": "Notifications",
+            "short_name": "Alerts",
+            "url": "/notifications",
+            "icons": [{ "src": "/icons/icon-96.png", "sizes": "96x96", "type": "image/png" }]
         }
     ]
 }

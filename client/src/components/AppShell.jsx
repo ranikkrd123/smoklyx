@@ -6,7 +6,8 @@ import Brand from './Brand.jsx';
 import { useAuth, isAdmin, isSuperAdmin, initials } from '../lib/auth.jsx';
 import { useStore, dashActions, flash } from '../lib/store.js';
 import { pwaState, promptInstall } from '../lib/pwa.js';
-import { useBodyClass } from '../lib/hooks.js';
+import { useBodyClass, prefersReducedMotion } from '../lib/hooks.js';
+import { notifState, useNotificationSync } from '../lib/notifications.js';
 
 function InstallButton() {
     const { canInstall } = useStore(pwaState);
@@ -15,6 +16,27 @@ function InstallButton() {
             <Icon name="download" />
             <span className="sx-topbar__install-label">Install app</span>
         </button>
+    );
+}
+
+/** The bell: how many notifications are unread, and the way into the notification center. */
+function BellButton() {
+    const { available, unread, bump } = useStore(notifState);
+    const ref = useRef(null);
+    // A small ring when something new arrives.
+    useEffect(() => {
+        if (!bump || !ref.current || prefersReducedMotion()) return;
+        gsap.fromTo(ref.current.querySelector('svg'), { rotate: 0 }, { keyframes: { rotate: [0, -18, 14, -10, 6, 0] }, duration: 0.7, ease: 'power2.out', transformOrigin: '50% 10%' });
+        const badge = ref.current.querySelector('.sx-bell__badge');
+        if (badge) gsap.fromTo(badge, { scale: 0.4 }, { scale: 1, duration: 0.45, ease: 'back.out(2.4)' });
+    }, [bump]);
+    if (!available) return null;
+    const label = unread > 0 ? `Notifications, ${unread} unread` : 'Notifications';
+    return (
+        <NavLink to="/notifications" className="sx-iconbtn sx-bell" aria-label={label} title="Notifications" ref={ref}>
+            <Icon name="bell" />
+            {unread > 0 ? <span className="sx-bell__badge" aria-hidden="true">{unread > 99 ? '99+' : unread}</span> : null}
+        </NavLink>
     );
 }
 
@@ -87,6 +109,7 @@ export function TopBar() {
                                 </>
                             ) : null}
                             <InstallButton />
+                            <BellButton />
                             <NavLink to="/profile" className="sx-avatar" title={user.name} aria-label={`Profile: ${user.name}`}>{initials(user.name)}</NavLink>
                             <button type="button" className="sx-iconbtn sx-iconbtn--danger" aria-label="Log out" title="Log out" onClick={onLogout}>
                                 <Icon name="log-out" />
@@ -117,6 +140,7 @@ export function Footer() {
                             <Link to="/dashboard">Dashboard</Link>
                             <Link to="/history">Analytics</Link>
                             <Link to="/leaderboard">Leaderboard</Link>
+                            <Link to="/notifications">Notifications</Link>
                             <Link to="/profile">Profile</Link>
                         </>
                     ) : (
@@ -260,6 +284,8 @@ function ScrollManager() {
 /** The signed-in frame: top bar, page, footer and the bottom bar on smaller screens. */
 export default function AppShell({ children }) {
     useBodyClass('glass-body antialiased has-mobile-dock');
+    const { user } = useAuth();
+    useNotificationSync(user?.id);
     return (
         <>
             <a href="#main" className="sx-skip-link">Skip to content</a>
