@@ -1,0 +1,22 @@
+/* ---------- Privacy policy and terms ---------------------------------------- */
+.sx-legal { max-width: 46rem; margin-inline: auto; padding: calc(var(--sx-nav-h) + clamp(1.5rem, 1rem + 3vw, 3.5rem)) var(--sx-gutter) 1rem; color: var(--sx-ink-2); line-height: 1.7; }
+.sx-legal__head .sx-h1 { margin-top: 0.5rem; }
+.sx-legal__lead { margin-top: 1rem; font-size: var(--sx-text-lg); color: var(--sx-ink-2); }
+.sx-legal__meta { margin-top: 0.75rem; font-size: var(--sx-text-sm); color: var(--sx-muted); }
+.sx-legal__summary { margin-top: 2rem; padding: 1.25rem 1.5rem; border: 1px solid var(--sx-line); border-left: 4px solid var(--sx-clay); border-radius: 14px; background: var(--sx-surface, #fff); }
+.sx-legal__summary h2 { font-size: var(--sx-text-sm); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sx-clay-deep); }
+.sx-legal__summary ul { margin: 0.6rem 0 0; padding-left: 1.2rem; list-style: disc; }
+.sx-legal__summary li + li { margin-top: 0.3rem; }
+.sx-legal__toc { margin-top: 1.75rem; }
+.sx-legal__toc ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; }
+.sx-legal__toc a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 0.8rem; border: 1px solid var(--sx-line); border-radius: 999px; font-size: var(--sx-text-sm); color: var(--sx-muted); text-decoration: none; }
+.sx-legal__toc a:hover { color: var(--sx-clay-deep); border-color: var(--sx-clay); }
+.sx-legal__body section { margin-top: 2.5rem; scroll-margin-top: 5.5rem; }
+.sx-legal__body h2 { font-family: var(--sx-font-serif); font-size: var(--sx-text-2xl); color: var(--sx-ink); line-height: 1.25; }
+.sx-legal__body h3 { margin-top: 1.25rem; font-size: var(--sx-text-base); font-weight: 700; color: var(--sx-ink); }
+.sx-legal__body p { margin-top: 0.75rem; }
+.sx-legal__body ul { margin: 0.6rem 0 0; padding-left: 1.25rem; list-style: disc; }
+.sx-legal__body li + li { margin-top: 0.4rem; }
+.sx-legal a { color: var(--sx-clay-deep); text-decoration: underline; text-underline-offset: 2px; }
+.sx-legal__toc a { text-decoration: none; }
+.sx-legal__note { font-size: var(--sx-text-sm); color: var(--sx-muted); }

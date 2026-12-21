@@ -152,6 +152,8 @@ export function Footer() {
                             <Link to="/register">Create account</Link>
                         </>
                     )}
+                    <Link to="/privacy">Privacy policy</Link>
+                    <Link to="/terms">Terms of service</Link>
                 </nav>
                 <p className="sx-footer__note">
                     &copy; {new Date().getFullYear()} Smokly X · A self-tracking tool, not medical advice. If you want help quitting, talk to a doctor.

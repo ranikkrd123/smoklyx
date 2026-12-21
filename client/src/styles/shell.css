@@ -292,3 +292,7 @@ body.has-mobile-dock { padding-bottom: calc(var(--sx-dock-h) + var(--sx-safe-bot
     padding: calc(var(--sx-nav-h) + 1.5rem) var(--sx-gutter) 2.5rem;
 }
 .sx-guest__card { width: 100%; max-width: 28rem; padding: clamp(1.25rem, 1rem + 2vw, 2.25rem); }
+
+/* A Google profile picture fills the round initials badge. */
+.sx-avatar__img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; display: block; }
+.sx-avatar:has(.sx-avatar__img), .profile-premium-avatar:has(.sx-avatar__img) { padding: 0; overflow: hidden; }

@@ -48,6 +48,7 @@ function AuthShell({ aside = DEFAULT_ASIDE, children }) {
                 <Link to="/" className="sx-brand sx-auth__brand-mobile" aria-label="Smokly X"><Brand /></Link>
                 <div className="sx-auth__card reg-card-animate">{children}</div>
                 <p className="sx-auth__back"><Link to="/">&larr; Back to home</Link></p>
+                <p className="sx-auth__legal"><Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms of service</Link></p>
             </main>
         </div>
     );
@@ -214,6 +215,7 @@ export function Register() {
                 <PasswordField id="password" label="Password" autoComplete="new-password" hint="At least 8 characters." value={f.values.password} onChange={f.set('password')} errors={f.errors} />
                 <PasswordField id="password_confirmation" label="Confirm Password" autoComplete="new-password" value={f.values.password_confirmation} onChange={f.set('password_confirmation')} errors={f.errors} />
                 <button type="submit" className="sx-btn sx-btn--primary sx-btn--lg sx-btn--block" disabled={f.busy}>Create Account</button>
+                <p className="sx-auth__agree">By creating an account you agree to our <Link to="/terms">terms of service</Link> and <Link to="/privacy">privacy policy</Link>.</p>
                 <p className="sx-auth__fine">Small steps = Big change</p>
             </form>
 

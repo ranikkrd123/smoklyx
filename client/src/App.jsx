@@ -15,6 +15,8 @@ const Buddies = lazy(() => import('./pages/Buddies.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
 const Notifications = lazy(() => import('./pages/Notifications.jsx'));
 const NotificationSettings = lazy(() => import('./pages/NotificationSettings.jsx'));
+const Privacy = lazy(() => import('./pages/Privacy.jsx'));
+const Terms = lazy(() => import('./pages/Terms.jsx'));
 const adminPage = (name) => lazy(() => import('./pages/Admin.jsx').then((m) => ({ default: m[name] })));
 const AdminUsers = adminPage('AdminUsers');
 const AdminTop = adminPage('AdminTop');
@@ -93,6 +95,8 @@ export default function App() {
                 <Route path="/register" element={<Register />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/reset-password/:token" element={<ResetPassword />} />
+                <Route path="/privacy" element={<Suspense fallback={null}><Privacy /></Suspense>} />
+                <Route path="/terms" element={<Suspense fallback={null}><Terms /></Suspense>} />
 
                 <Route element={<Protected />}>
                     <Route element={<SignedInFrame />}>

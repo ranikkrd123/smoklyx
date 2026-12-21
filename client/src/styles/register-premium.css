@@ -127,3 +127,9 @@
     .sx-auth__aside { display: flex; }
     .sx-auth__brand-mobile { display: none; }
 }
+
+/* Links to the privacy policy and terms. */
+.sx-auth__legal, .sx-auth__agree { font-size: var(--sx-text-xs); color: var(--sx-muted); text-align: center; }
+.sx-auth__legal { margin-top: 0.5rem; }
+.sx-auth__legal a, .sx-auth__agree a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.sx-auth__legal a:hover, .sx-auth__agree a:hover { color: var(--sx-clay-deep); }
