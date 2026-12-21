@@ -47,15 +47,15 @@
 .nextgen-reasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 0.5rem; margin-top: 0.9rem; }
 
 /* Full-screen breathing space */
-.nextgen-mind-reset[role="dialog"].fixed.inset-0 { background-color: #F3ECE3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.nextgen-mind-reset[role="dialog"].fixed.inset-0 { background-color: #EEEEFA; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .nextgen-breath {
     width: min(42vw, 12rem);
     aspect-ratio: 1;
     /* The orb breathes up to 1.25x and carries two halo rings: leave it room so it never covers its neighbours */
     margin: clamp(4rem, 12vh, 5.5rem) auto;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #EEF3EC, var(--sx-sage-soft) 55%, #B9CCB6);
-    box-shadow: 0 0 0 16px rgba(95, 122, 92, 0.10), 0 0 0 36px rgba(95, 122, 92, 0.05);
+    background: radial-gradient(circle at 35% 30%, #EAF7F1, var(--sx-sage-soft) 55%, #9BDCC3);
+    box-shadow: 0 0 0 16px rgba(15, 132, 99, 0.10), 0 0 0 36px rgba(15, 132, 99, 0.05);
 }
 .nextgen-confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 90; max-width: none; }
 

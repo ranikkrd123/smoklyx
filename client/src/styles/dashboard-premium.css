@@ -55,7 +55,7 @@
 .dash-today__quit { margin-top: 1rem; color: var(--sx-muted); }
 
 .premium-btn-panic { border-color: var(--sx-sage); color: var(--sx-sage-deep); background: var(--sx-sage-soft); }
-.premium-btn-panic:hover { background: #D6E2D3; border-color: var(--sx-sage-deep); }
+.premium-btn-panic:hover { background: #C4EBDC; border-color: var(--sx-sage-deep); }
 
 /* Stat tiles */
 /* Below 900px: the limit editor gets a full row, the two read-outs share the next */
@@ -102,7 +102,7 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    background: rgba(251, 247, 242, 0.92);
+    background: rgba(247, 247, 253, 0.92);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
 }

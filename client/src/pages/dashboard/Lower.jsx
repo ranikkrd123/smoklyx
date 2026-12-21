@@ -7,7 +7,7 @@ import { prefersReducedMotion } from '../../lib/hooks.js';
 import { useDash, useSynced, Fill, CardHead, rupees, rupeesGrouped } from './shared.jsx';
 
 const GOALS = [['headphones', '🎧 Headphones'], ['phone', '📱 Phone'], ['bike', '🏍️ Bike'], ['trip', '✈️ Trip']];
-const TRIGGER_COLOURS = ['#C8613A', '#5F7A5C', '#D99A3E', '#5E544E', '#E2A68C'];
+const TRIGGER_COLOURS = ['#5046E5', '#0F8463', '#D99A3E', '#55557A', '#A5A8FA'];
 const doughnutOptions = {
     responsive: true,
     maintainAspectRatio: false,

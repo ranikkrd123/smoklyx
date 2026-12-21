@@ -10,7 +10,7 @@
     inset: 0 0 auto 0;
     z-index: 40;
     padding-top: var(--sx-safe-top);
-    background: rgba(251, 247, 242, 0.88);
+    background: rgba(247, 247, 253, 0.88);
     -webkit-backdrop-filter: saturate(1.4) blur(14px);
     backdrop-filter: saturate(1.4) blur(14px);
     border-bottom: 1px solid var(--sx-line);
@@ -99,7 +99,7 @@
     font-weight: 700;
     letter-spacing: 0.01em;
     text-decoration: none;
-    box-shadow: inset 0 0 0 1px rgba(168, 77, 43, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(67, 56, 202, 0.18);
     transition: box-shadow var(--sx-fast) var(--sx-ease);
 }
 .sx-avatar:hover { box-shadow: inset 0 0 0 2px var(--sx-clay); }
@@ -158,7 +158,7 @@
 .sx-footer {
     margin-top: clamp(2rem, 1rem + 4vw, 4rem);
     border-top: 1px solid var(--sx-line);
-    background: rgba(243, 236, 227, 0.55);
+    background: rgba(238, 238, 250, 0.55);
 }
 .sx-footer__inner {
     display: flex;
@@ -188,7 +188,7 @@
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--sx-line);
-    box-shadow: 0 -6px 24px rgba(35, 31, 29, 0.06);
+    box-shadow: 0 -6px 24px rgba(27, 27, 58, 0.06);
 }
 .mobile-bottom-dock__inner { max-width: 34rem; margin-inline: auto; padding-inline: 0.25rem; }
 .mobile-bottom-dock__track {
@@ -249,7 +249,7 @@
     background: var(--sx-clay);
     color: #fff;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(200, 97, 58, 0.35);
+    box-shadow: 0 8px 20px rgba(80, 70, 229, 0.35);
     transition: background var(--sx-fast) var(--sx-ease);
 }
 .mobile-smoke-fab svg { width: 1.5rem; height: 1.5rem; }

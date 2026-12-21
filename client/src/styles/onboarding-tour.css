@@ -3,18 +3,18 @@
     max-width: min(22rem, calc(100vw - 2rem));
     border-radius: 1rem !important;
     border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    background: rgba(35, 31, 29, 0.88) !important;
+    background: rgba(27, 27, 58, 0.88) !important;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     box-shadow:
         0 16px 48px rgba(0, 0, 0, 0.35),
-        0 0 0 1px rgba(200, 97, 58, 0.2) inset !important;
+        0 0 0 1px rgba(80, 70, 229, 0.2) inset !important;
 }
 
 html.light .shepherd-theme-smoklyx {
     background: rgba(255, 255, 255, 0.92) !important;
-    border-color: rgba(35, 31, 29, 0.1) !important;
-    box-shadow: 0 16px 40px rgba(200, 97, 58, 0.12) !important;
+    border-color: rgba(27, 27, 58, 0.1) !important;
+    box-shadow: 0 16px 40px rgba(80, 70, 229, 0.12) !important;
 }
 
 .shepherd-theme-smoklyx .shepherd-header {
@@ -24,23 +24,23 @@ html.light .shepherd-theme-smoklyx {
 .shepherd-theme-smoklyx .shepherd-title {
     font-size: 1.05rem;
     font-weight: 700;
-    color: var(--text-on-glass, #FBF7F2);
+    color: var(--text-on-glass, #F7F7FD);
     letter-spacing: -0.02em;
 }
 
 html.light .shepherd-theme-smoklyx .shepherd-title {
-    color: #151210;
+    color: #101026;
 }
 
 .shepherd-theme-smoklyx .shepherd-text {
     padding: 0.65rem 1rem 0.25rem;
     font-size: 0.875rem;
     line-height: 1.5;
-    color: rgba(230, 220, 209, 0.92);
+    color: rgba(223, 223, 242, 0.92);
 }
 
 html.light .shepherd-theme-smoklyx .shepherd-text {
-    color: #4A423D;
+    color: #3F3F63;
 }
 
 .shepherd-theme-smoklyx .shepherd-footer {
@@ -57,25 +57,25 @@ html.light .shepherd-theme-smoklyx .shepherd-text {
 }
 
 .shepherd-theme-smoklyx .shepherd-button:not(.shepherd-button-secondary) {
-    background: linear-gradient(135deg, #A84D2B, #A84D2B) !important;
+    background: linear-gradient(135deg, #2563EB, #7C3AED) !important;
     color: #fff !important;
     border: none !important;
 }
 
 .shepherd-theme-smoklyx .shepherd-button-secondary {
     background: rgba(255, 255, 255, 0.1) !important;
-    color: var(--text-on-glass, #E6DCD1) !important;
+    color: var(--text-on-glass, #DFDFF2) !important;
     border: 1px solid rgba(255, 255, 255, 0.2) !important;
 }
 
 html.light .shepherd-theme-smoklyx .shepherd-button-secondary {
-    background: rgba(35, 31, 29, 0.06) !important;
-    color: #332D2A !important;
-    border-color: rgba(35, 31, 29, 0.12) !important;
+    background: rgba(27, 27, 58, 0.06) !important;
+    color: #2B2B4D !important;
+    border-color: rgba(27, 27, 58, 0.12) !important;
 }
 
 .shepherd-theme-smoklyx .shepherd-cancel-icon {
-    color: rgba(230, 220, 209, 0.75) !important;
+    color: rgba(223, 223, 242, 0.75) !important;
 }
 
 .shepherd-theme-smoklyx .shepherd-progress {
@@ -83,7 +83,7 @@ html.light .shepherd-theme-smoklyx .shepherd-button-secondary {
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: rgba(213, 130, 96, 0.95);
+    color: rgba(124, 123, 245, 0.95);
     padding: 0 1rem;
     margin-top: 0.35rem;
 }

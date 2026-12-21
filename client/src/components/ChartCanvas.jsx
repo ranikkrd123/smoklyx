@@ -7,8 +7,8 @@ import {
 Chart.register(LineController, BarController, DoughnutController, LineElement, PointElement, BarElement, ArcElement, CategoryScale, LinearScale, Filler, Tooltip, Legend);
 
 // Charts share the page's type and ink colours.
-Chart.defaults.color = '#7A6F68';
-Chart.defaults.borderColor = 'rgba(35, 31, 29, 0.08)';
+Chart.defaults.color = '#6B6B8D';
+Chart.defaults.borderColor = 'rgba(27, 27, 58, 0.08)';
 Chart.defaults.font.family = 'Inter, ui-sans-serif, system-ui, sans-serif';
 Chart.defaults.font.size = 12;
 

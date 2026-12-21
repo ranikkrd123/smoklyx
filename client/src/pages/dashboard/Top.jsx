@@ -158,7 +158,7 @@ export function Gaps() {
         if (prefersReducedMotion()) return;
         if (cardRef.current) {
             gsap.timeline()
-                .to(cardRef.current, { boxShadow: '0 0 48px rgba(128, 158, 124, 0.45)', duration: 0.35, ease: 'power2.out' })
+                .to(cardRef.current, { boxShadow: '0 0 48px rgba(52, 178, 138, 0.45)', duration: 0.35, ease: 'power2.out' })
                 .to(cardRef.current, { boxShadow: 'none', duration: 1.4, ease: 'power2.inOut', clearProps: 'boxShadow' });
         }
         if (funkyRef.current) gsap.fromTo(funkyRef.current, { scale: 0.98, opacity: 0.7 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'elastic.out(1,0.6)' });
@@ -214,7 +214,7 @@ export function Gaps() {
                             type="line"
                             labels={gt.chart_labels || []}
                             data={gt.chart_gaps_minutes || []}
-                            dataset={{ label: 'Gap (min)', borderColor: '#D58260', backgroundColor: 'rgba(213, 130, 96, 0.14)', fill: true, tension: 0.35, borderWidth: 2 }}
+                            dataset={{ label: 'Gap (min)', borderColor: '#7C7BF5', backgroundColor: 'rgba(124, 123, 245, 0.14)', fill: true, tension: 0.35, borderWidth: 2 }}
                             options={{ ...chartCommon, scales: { x: { grid: { display: false } }, y: { beginAtZero: true } } }}
                         />
                     </div>

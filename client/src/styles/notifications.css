@@ -3,7 +3,7 @@
  *
  * These two screens have their own look, as asked for: frosted glass cards over a soft
  * blue-to-violet wash (the colours of the app icon). Everything is scoped under .nx so
- * the rest of the app keeps the Warm Calm palette.
+ * the rest of the app now shares the same logo palette.
  */
 .nx {
     --nx-blue: #2563EB;

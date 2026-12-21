@@ -50,8 +50,8 @@ export function startTour(onDone) {
         pulseEl = el;
         gsap.fromTo(
             el,
-            { boxShadow: '0 0 0 0 rgba(200, 97, 58, 0)' },
-            { boxShadow: '0 0 0 3px rgba(200, 97, 58, 0.55), 0 0 32px rgba(168, 77, 43, 0.35)', duration: 0.75, repeat: -1, yoyo: true, ease: 'sine.inOut' },
+            { boxShadow: '0 0 0 0 rgba(80, 70, 229, 0)' },
+            { boxShadow: '0 0 0 3px rgba(80, 70, 229, 0.55), 0 0 32px rgba(67, 56, 202, 0.35)', duration: 0.75, repeat: -1, yoyo: true, ease: 'sine.inOut' },
         );
     };
 

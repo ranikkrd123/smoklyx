@@ -3,7 +3,7 @@
  *
  * The class names date from the old "glass" theme and are used all over the
  * Blade views and the dashboard scripts, so they are kept — but every one of
- * them is now a plain, warm, opaque surface built from the sx-* tokens.
+ * them is now a plain, opaque surface built from the sx-* tokens.
  */
 
 [x-cloak] { display: none !important; }
@@ -16,8 +16,8 @@ body.auth-premium-body {
     background-color: var(--sx-paper);
     /* two soft washes of colour, like light through a window */
     background-image:
-        radial-gradient(60rem 28rem at 88% -8rem, rgba(200, 97, 58, 0.10), transparent 62%),
-        radial-gradient(48rem 26rem at -6% 4rem, rgba(95, 122, 92, 0.10), transparent 60%);
+        radial-gradient(60rem 28rem at 88% -8rem, rgba(80, 70, 229, 0.10), transparent 62%),
+        radial-gradient(48rem 26rem at -6% 4rem, rgba(15, 132, 99, 0.10), transparent 60%);
     background-repeat: no-repeat;
 }
 
@@ -73,7 +73,7 @@ body.glass-body > .sx-footer { margin-top: auto; }
     height: 1.75rem;
     color: var(--sx-clay);
 }
-.brand-wordmark__accent { color: var(--sx-clay); }
+.brand-wordmark__accent { color: var(--sx-violet); }
 
 /* ---------- Cards -------------------------------------------------------- */
 .glass-card,
@@ -107,7 +107,7 @@ body.glass-body > .sx-footer { margin-top: auto; }
     padding: 0.65rem 1.4rem;
     border: 0;
     border-radius: var(--sx-r-pill);
-    background: var(--sx-clay);
+    background: var(--sx-grad);
     color: #fff;
     font-weight: 600;
     line-height: 1.2;
@@ -116,7 +116,7 @@ body.glass-body > .sx-footer { margin-top: auto; }
     box-shadow: var(--sx-shadow-accent);
     transition: background var(--sx-fast) var(--sx-ease), transform var(--sx-fast) var(--sx-ease);
 }
-.btn-gradient:hover  { background: var(--sx-clay-deep); color: #fff; }
+.btn-gradient:hover  { background: var(--sx-grad-deep); color: #fff; }
 .btn-gradient:active { transform: translateY(1px) scale(0.99); }
 .btn-gradient:disabled { opacity: 0.55; cursor: not-allowed; }
 
@@ -135,7 +135,7 @@ body.glass-body > .sx-footer { margin-top: auto; }
     cursor: pointer;
     transition: background var(--sx-fast) var(--sx-ease);
 }
-.sx-link-btn:hover { background: #F0D4C6; }
+.sx-link-btn:hover { background: #D5D8FE; }
 .sx-link-btn--danger { background: var(--sx-danger-soft); color: var(--sx-danger); }
 .sx-link-btn--danger:hover { background: #EFCFCB; }
 
@@ -178,7 +178,7 @@ textarea.sx-input { min-height: 0; resize: vertical; }
 /* ---------- Modals ------------------------------------------------------- */
 /* Backdrops are Tailwind `bg-black/50` etc. in markup; this calms them down. */
 [role="dialog"].fixed.inset-0 {
-    background-color: rgba(35, 31, 29, 0.42);
+    background-color: rgba(27, 27, 58, 0.42);
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
     padding: max(1rem, var(--sx-safe-top, 0px)) 1rem max(1rem, var(--sx-safe-bottom, 0px));
@@ -229,8 +229,8 @@ textarea.sx-input { min-height: 0; resize: vertical; }
     width: 7rem;
     height: 7rem;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #EEF3EC, var(--sx-sage-soft) 55%, #C8D7C5);
-    box-shadow: 0 0 0 10px rgba(95, 122, 92, 0.10), 0 0 0 22px rgba(95, 122, 92, 0.05);
+    background: radial-gradient(circle at 35% 30%, #EAF7F1, var(--sx-sage-soft) 55%, #ABE6CF);
+    box-shadow: 0 0 0 10px rgba(15, 132, 99, 0.10), 0 0 0 22px rgba(15, 132, 99, 0.05);
     animation: breathe-pulse 5s ease-in-out infinite;
     margin: 1.5rem auto 1rem; /* room for the halo while it swells */
 }

@@ -1,5 +1,5 @@
 /* =============================================================================
-   Smokly X — "Warm Calm" design system
+   Smokly X — design system (logo palette: blue to violet)
    -----------------------------------------------------------------------------
    One source of truth for colour, type, spacing, radius, shadow and motion.
    Loaded FIRST so every other stylesheet can consume these tokens. Overrides
@@ -8,28 +8,34 @@
 
 /* ---------- 1. Tokens ---------------------------------------------------- */
 :root {
-    /* Palette: warm paper & clay */
-    --sx-paper:        #FBF7F2;
-    --sx-paper-deep:   #F3ECE3;
+    /* Palette: taken from the logo — a blue-to-violet gradient on a pale lavender
+       page. The "clay" names are historical: they now hold the indigo accent. */
+    --sx-paper:        #F7F7FD;
+    --sx-paper-deep:   #EEEEFA;
     --sx-surface:      #FFFFFF;
-    --sx-surface-2:    #FDFBF8;
-    --sx-line:         rgba(35, 31, 29, 0.10);
-    --sx-line-strong:  rgba(35, 31, 29, 0.18);
+    --sx-surface-2:    #FBFBFF;
+    --sx-line:         rgba(27, 27, 58, 0.10);
+    --sx-line-strong:  rgba(27, 27, 58, 0.18);
 
-    --sx-ink:          #231F1D;
-    --sx-ink-2:        #4A423D;
-    --sx-muted:        #7A6F68;
-    --sx-muted-2:      #A89C94;
+    --sx-ink:          #1B1B3A;
+    --sx-ink-2:        #3F3F63;
+    --sx-muted:        #6B6B8D;
+    --sx-muted-2:      #9C9CBC;
 
-    --sx-clay:         #C8613A;
-    --sx-clay-deep:    #A84D2B;
-    --sx-clay-soft:    #F6E3DA;
-    --sx-clay-tint:    rgba(200, 97, 58, 0.12);
+    --sx-clay:         #5046E5;
+    --sx-clay-deep:    #4338CA;
+    --sx-clay-soft:    #E3E5FE;
+    --sx-clay-tint:    rgba(80, 70, 229, 0.12);
 
-    --sx-sage:         #5F7A5C;
-    --sx-sage-deep:    #4A6247;
-    --sx-sage-soft:    #E3EBE1;
-    --sx-sage-tint:    rgba(95, 122, 92, 0.14);
+    --sx-blue:         #2563EB;
+    --sx-violet:       #7C3AED;
+    --sx-grad:         linear-gradient(135deg, #2563EB 0%, #5B4BEA 52%, #7C3AED 100%);
+    --sx-grad-deep:    linear-gradient(135deg, #1D4ED8 0%, #4F3FD6 52%, #6D28D9 100%);
+
+    --sx-sage:         #0F8463;
+    --sx-sage-deep:    #0B6B50;
+    --sx-sage-soft:    #D5F3E6;
+    --sx-sage-tint:    rgba(15, 132, 99, 0.14);
 
     --sx-amber:        #D99A3E;
     --sx-amber-soft:   #F8EAD2;
@@ -73,12 +79,12 @@
     /* Radius */
     --sx-r-sm: 10px; --sx-r-md: 16px; --sx-r-lg: 22px; --sx-r-xl: 28px; --sx-r-pill: 999px;
 
-    /* Shadow: soft, warm, low */
-    --sx-shadow-xs: 0 1px 2px rgba(35, 31, 29, 0.05);
-    --sx-shadow-sm: 0 2px 8px rgba(35, 31, 29, 0.06), 0 1px 2px rgba(35, 31, 29, 0.04);
-    --sx-shadow-md: 0 8px 24px rgba(35, 31, 29, 0.08), 0 2px 6px rgba(35, 31, 29, 0.04);
-    --sx-shadow-lg: 0 18px 48px rgba(35, 31, 29, 0.12), 0 4px 12px rgba(35, 31, 29, 0.05);
-    --sx-shadow-accent: 0 10px 28px rgba(200, 97, 58, 0.28);
+    /* Shadow: soft and low */
+    --sx-shadow-xs: 0 1px 2px rgba(27, 27, 58, 0.05);
+    --sx-shadow-sm: 0 2px 8px rgba(27, 27, 58, 0.06), 0 1px 2px rgba(27, 27, 58, 0.04);
+    --sx-shadow-md: 0 8px 24px rgba(27, 27, 58, 0.08), 0 2px 6px rgba(27, 27, 58, 0.04);
+    --sx-shadow-lg: 0 18px 48px rgba(27, 27, 58, 0.12), 0 4px 12px rgba(27, 27, 58, 0.05);
+    --sx-shadow-accent: 0 10px 28px rgba(80, 70, 229, 0.28);
 
     /* Motion */
     --sx-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -94,14 +100,14 @@
     --sx-safe-bottom: env(safe-area-inset-bottom, 0px);
 
     /* ---- Legacy token bridge: everything that consumed the old glass vars
-            now receives the warm palette automatically. ---- */
+            now receives this palette automatically. ---- */
     --glass-bg:      var(--sx-surface);
     --glass-border:  var(--sx-line);
     --glass-shadow:  var(--sx-shadow-sm);
     --page-gradient: var(--sx-paper);
     --text-primary:  var(--sx-ink);
     --text-muted:    var(--sx-muted);
-    --nav-glass:     rgba(251, 247, 242, 0.86);
+    --nav-glass:     rgba(247, 247, 253, 0.86);
 }
 
 /* The old light-mode toggle now simply equals the default. */
@@ -112,7 +118,7 @@ html.light {
     --page-gradient: var(--sx-paper);
     --text-primary:  var(--sx-ink);
     --text-muted:    var(--sx-muted);
-    --nav-glass:     rgba(251, 247, 242, 0.86);
+    --nav-glass:     rgba(247, 247, 253, 0.86);
 }
 
 /* ---------- 2. Base ------------------------------------------------------ */
@@ -273,8 +279,8 @@ main, section, article, aside, header, footer, nav, form, fieldset { min-width: 
 .sx-btn:active { transform: translateY(1px) scale(0.99); }
 .sx-btn:disabled, .sx-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 
-.sx-btn--primary { background: var(--sx-clay); color: #fff; box-shadow: var(--sx-shadow-accent); }
-.sx-btn--primary:hover { background: var(--sx-clay-deep); color: #fff; }
+.sx-btn--primary { background: var(--sx-grad); color: #fff; box-shadow: var(--sx-shadow-accent); }
+.sx-btn--primary:hover { background: var(--sx-grad-deep); color: #fff; }
 
 .sx-btn--sage { background: var(--sx-sage); color: #fff; }
 .sx-btn--sage:hover { background: var(--sx-sage-deep); color: #fff; }
@@ -283,7 +289,7 @@ main, section, article, aside, header, footer, nav, form, fieldset { min-width: 
 .sx-btn--ink:hover { background: #000; color: #fff; }
 
 .sx-btn--soft { background: var(--sx-clay-soft); color: var(--sx-clay-deep); }
-.sx-btn--soft:hover { background: #F0D4C6; }
+.sx-btn--soft:hover { background: #D5D8FE; }
 
 .sx-btn--ghost { background: transparent; color: var(--sx-ink); border-color: var(--sx-line-strong); }
 .sx-btn--ghost:hover { background: var(--sx-surface-2); border-color: var(--sx-ink-2); }

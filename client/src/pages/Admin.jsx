@@ -124,13 +124,13 @@ export function AdminUsers() {
                 <div className="glass-card card-hover p-4">
                     <h3 className="mb-2 text-sm font-semibold text-on-glass">Daily platform usage (7d)</h3>
                     <div className="h-56">
-                        <ChartCanvas id="admLine" type="line" labels={ch.daily_labels} data={ch.daily_usage} dataset={{ borderColor: '#809E7C', backgroundColor: 'rgba(128, 158, 124, 0.15)', fill: true, tension: 0.35 }} options={chartOpt(900)} />
+                        <ChartCanvas id="admLine" type="line" labels={ch.daily_labels} data={ch.daily_usage} dataset={{ borderColor: '#34B28A', backgroundColor: 'rgba(52, 178, 138, 0.15)', fill: true, tension: 0.35 }} options={chartOpt(900)} />
                     </div>
                 </div>
                 <div className="glass-card card-hover p-4">
                     <h3 className="mb-2 text-sm font-semibold text-on-glass">Total cigarettes vs users</h3>
                     <div className="h-56">
-                        <ChartCanvas id="admBar" type="bar" labels={['Cigarettes (7d)', 'End users']} data={[ch.totals.cigarettes_7d, ch.totals.users]} dataset={{ backgroundColor: ['rgba(200, 97, 58, 0.65)', 'rgba(200, 97, 58, 0.55)'], borderRadius: 10 }} options={chartOpt(900)} />
+                        <ChartCanvas id="admBar" type="bar" labels={['Cigarettes (7d)', 'End users']} data={[ch.totals.cigarettes_7d, ch.totals.users]} dataset={{ backgroundColor: ['rgba(80, 70, 229, 0.65)', 'rgba(80, 70, 229, 0.55)'], borderRadius: 10 }} options={chartOpt(900)} />
                     </div>
                 </div>
             </div>
@@ -274,7 +274,7 @@ export function AdminUser() {
             <div className="glass-card p-4 card-hover">
                 <h3 className="text-sm font-semibold text-on-glass mb-2">7-day trend</h3>
                 <div className="h-56">
-                    <ChartCanvas id="uChart" type="line" labels={data.lineChart.map((r) => monthDay(r.date))} data={data.lineChart.map((r) => r.count)} dataset={{ borderColor: '#D58260', fill: true, backgroundColor: 'rgba(213, 130, 96, 0.15)', tension: 0.4 }} options={chartOpt()} />
+                    <ChartCanvas id="uChart" type="line" labels={data.lineChart.map((r) => monthDay(r.date))} data={data.lineChart.map((r) => r.count)} dataset={{ borderColor: '#7C7BF5', fill: true, backgroundColor: 'rgba(124, 123, 245, 0.15)', tension: 0.4 }} options={chartOpt()} />
                 </div>
             </div>
         </div>
@@ -447,7 +447,7 @@ export function SuperDashboard() {
             <div className="glass-card p-4 card-hover">
                 <h3 className="text-sm font-semibold text-on-glass mb-2">Platform usage (7d)</h3>
                 <div className="h-64">
-                    <ChartCanvas id="superChart" type="line" labels={data.labels} data={data.usage} dataset={{ label: 'Cigarettes', borderColor: '#D58260', backgroundColor: 'rgba(213, 130, 96, 0.2)', fill: true, tension: 0.4 }} options={chartOpt(1000)} />
+                    <ChartCanvas id="superChart" type="line" labels={data.labels} data={data.usage} dataset={{ label: 'Cigarettes', borderColor: '#7C7BF5', backgroundColor: 'rgba(124, 123, 245, 0.2)', fill: true, tension: 0.4 }} options={chartOpt(1000)} />
                 </div>
             </div>
             <div>

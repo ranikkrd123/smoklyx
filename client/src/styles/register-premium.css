@@ -16,8 +16,8 @@
     gap: 2rem;
     padding: clamp(2rem, 1rem + 3vw, 3.5rem);
     background:
-        radial-gradient(34rem 22rem at 100% 0%, rgba(200, 97, 58, 0.16), transparent 65%),
-        radial-gradient(30rem 22rem at 0% 100%, rgba(95, 122, 92, 0.18), transparent 65%),
+        radial-gradient(34rem 22rem at 100% 0%, rgba(80, 70, 229, 0.16), transparent 65%),
+        radial-gradient(30rem 22rem at 0% 100%, rgba(15, 132, 99, 0.18), transparent 65%),
         var(--sx-paper-deep);
     border-right: 1px solid var(--sx-line);
 }
@@ -76,7 +76,7 @@
     color: var(--sx-clay-deep);
     font-weight: 600;
     text-decoration: underline;
-    text-decoration-color: rgba(168, 77, 43, 0.35);
+    text-decoration-color: rgba(67, 56, 202, 0.35);
     text-underline-offset: 3px;
 }
 .sx-auth__link { font-size: var(--sx-text-sm); min-height: 32px; display: inline-flex; align-items: center; }

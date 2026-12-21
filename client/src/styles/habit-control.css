@@ -70,6 +70,6 @@
     width: 7.5rem;
     height: 7.5rem;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #EEF3EC, var(--sx-sage-soft) 55%, #C8D7C5);
-    box-shadow: 0 0 0 10px rgba(95, 122, 92, 0.10), 0 0 0 22px rgba(95, 122, 92, 0.05);
+    background: radial-gradient(circle at 35% 30%, #EAF7F1, var(--sx-sage-soft) 55%, #ABE6CF);
+    box-shadow: 0 0 0 10px rgba(15, 132, 99, 0.10), 0 0 0 22px rgba(15, 132, 99, 0.05);
 }

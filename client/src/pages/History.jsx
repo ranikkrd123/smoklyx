@@ -43,7 +43,7 @@ export default function History() {
                             type="line"
                             labels={data.lineChart.map((r) => monthDay(r.date))}
                             data={data.lineChart.map((r) => r.count)}
-                            dataset={{ borderColor: '#C8613A', backgroundColor: 'rgba(200, 97, 58, 0.15)', fill: true, tension: 0.4, borderWidth: 2 }}
+                            dataset={{ borderColor: '#5046E5', backgroundColor: 'rgba(80, 70, 229, 0.15)', fill: true, tension: 0.4, borderWidth: 2 }}
                             options={{ ...chartCommon, scales: countScales }}
                         />
                     </div>
@@ -56,7 +56,7 @@ export default function History() {
                             type="bar"
                             labels={data.barChart.labels}
                             data={data.barChart.data}
-                            dataset={{ backgroundColor: 'rgba(168, 77, 43, 0.55)', borderRadius: 8 }}
+                            dataset={{ backgroundColor: 'rgba(67, 56, 202, 0.55)', borderRadius: 8 }}
                             options={{ ...chartCommon, scales: countScales }}
                         />
                     </div>
@@ -72,7 +72,7 @@ export default function History() {
                         type="bar"
                         labels={HOUR_LABELS}
                         data={data.hourly.hours}
-                        dataset={{ backgroundColor: 'rgba(128, 158, 124, 0.55)', borderRadius: 4 }}
+                        dataset={{ backgroundColor: 'rgba(52, 178, 138, 0.55)', borderRadius: 4 }}
                         options={{
                             ...chartCommon,
                             scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } }, y: { beginAtZero: true, ticks: { stepSize: 1 } } },
