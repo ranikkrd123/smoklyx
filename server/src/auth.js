@@ -9,15 +9,21 @@ export const ROLE_SUPER_ADMIN = 'super_admin';
 
 const DAY = 24 * 60 * 60;
 
+// "Keep me signed in" lasts this long, counted from the last visit: each day the app is opened
+// the sign-in is renewed, so someone who uses it regularly is never asked for the password again.
+const KEEP_DAYS = 90;
+const RENEW_AFTER = DAY;
+
 export function setSession(res, userId, remember = false) {
-    const maxAge = (remember ? 30 : 1) * DAY;
-    const token = jwt.sign({ sub: userId }, config.jwtSecret, { expiresIn: maxAge });
+    const maxAge = (remember ? KEEP_DAYS : 1) * DAY;
+    const token = jwt.sign({ sub: userId, keep: remember ? 1 : 0 }, config.jwtSecret, { expiresIn: maxAge });
     res.cookie(config.cookieName, token, {
         httpOnly: true,
         sameSite: 'lax',
         secure: config.cookieSecure,
         path: '/',
-        // "Remember me" keeps the cookie for 30 days; otherwise it ends with the browser session.
+        // Kept signed in: the cookie outlives the browser or the installed app being closed.
+        // Otherwise it ends with the browser session.
         ...(remember ? { maxAge: maxAge * 1000 } : {}),
     });
 }
@@ -41,12 +47,15 @@ export function publicUser(u) {
     };
 }
 
-async function userFromRequest(req) {
+async function userFromRequest(req, res) {
     const token = req.cookies?.[config.cookieName];
     if (!token) return null;
     try {
-        const { sub } = jwt.verify(token, config.jwtSecret);
-        return await one('SELECT * FROM users WHERE id = ? LIMIT 1', [sub]);
+        const { sub, keep, iat } = jwt.verify(token, config.jwtSecret);
+        const user = await one('SELECT * FROM users WHERE id = ? LIMIT 1', [sub]);
+        // A kept sign-in that is more than a day old gets a fresh 90 days.
+        if (user && keep && !Number(user.is_disabled) && Date.now() / 1000 - iat > RENEW_AFTER) setSession(res, user.id, true);
+        return user;
     } catch {
         return null;
     }
@@ -54,7 +63,7 @@ async function userFromRequest(req) {
 
 /** Attach the signed-in user, if any. Never blocks. */
 export const loadUser = wrap(async (req, res, next) => {
-    req.user = await userFromRequest(req);
+    req.user = await userFromRequest(req, res);
     next();
 });
 

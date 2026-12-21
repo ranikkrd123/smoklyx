@@ -120,7 +120,7 @@ export function Login() {
     const { setUser } = useAuth();
     const navigate = useNavigate();
     const [params] = useSearchParams();
-    const f = useAuthForm({ email: '', password: '', remember: false });
+    const f = useAuthForm({ email: '', password: '', remember: true });
     const redirect = useRedirectIfSignedIn();
     if (redirect) return redirect;
 
@@ -150,7 +150,7 @@ export function Login() {
                 <div className="sx-auth__row">
                     <label className="sx-check" htmlFor="remember_me">
                         <input id="remember_me" type="checkbox" name="remember" checked={f.values.remember} onChange={(e) => f.set('remember')(e.target.checked)} />
-                        <span>Remember me</span>
+                        <span>Keep me signed in</span>
                     </label>
                     <Link className="sx-auth__link" to="/forgot-password">Forgot password?</Link>
                 </div>

@@ -55,7 +55,8 @@ router.post(
 
         attempts.delete(key);
         await getSettings(user.id);
-        setSession(res, user.id, !!req.body?.remember);
+        // Kept signed in unless the person unticks the box (a shared computer).
+        setSession(res, user.id, req.body?.remember !== false);
         res.json({ user: publicUser(user) });
     }),
 );
@@ -70,7 +71,7 @@ router.post(
         });
         await assertEmailFree(data.email);
         const user = await createUser({ name: data.name, email: data.email, password: data.password });
-        setSession(res, user.id);
+        setSession(res, user.id, true);
         res.status(201).json({ user: publicUser(user) });
     }),
 );
