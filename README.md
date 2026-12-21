@@ -184,7 +184,7 @@ server/
   db/schema.sql         the tables
   db/migrations/        the same changes as plain SQL
   test/                 server tests
-scripts/make-icons.js   draws the app icons
+scripts/make-icons.py   makes the app icons from scripts/logo.png
 ```
 
 ## Good to know

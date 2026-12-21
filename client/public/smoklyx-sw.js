@@ -9,12 +9,12 @@
  * It never touches /api requests or anything that is not a plain GET, so signing in,
  * logging and every other call go straight to the network as before.
  */
-const SHELL_CACHE = 'smoklyx-shell-v6';
+const SHELL_CACHE = 'smoklyx-shell-v7';
 const ASSET_CACHE = 'smoklyx-assets-v1';
 const KEEP = [SHELL_CACHE, ASSET_CACHE];
 const SHELL_URL = '/';
 const OFFLINE_URL = '/offline.html';
-const STATIC = ['/offline.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icons/badge-96.png', '/icons/apple-touch-icon.png'];
+const STATIC = ['/offline.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icons/badge-96.png', '/icons/apple-touch-icon.png', '/icons/logo.png'];
 const MAX_ASSETS = 120;
 
 const OUTBOX_DB = 'smoklyx-outbox';

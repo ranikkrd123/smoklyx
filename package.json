@@ -1,7 +1,7 @@
 {
   "name": "smoklyx",
   "private": true,
-  "description": "Smokly X \u2014 React front end, Node.js API, MySQL database",
+  "description": "Smokly X — React front end, Node.js API, MySQL database",
   "scripts": {
     "postinstall": "npm install --prefix server --omit=dev && npm install --prefix client --include=dev",
     "setup": "npm install",
@@ -14,5 +14,8 @@
     "node": ">=20"
   },
   "main": "index.js",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "web-push": "^4.0.0"
+  }
 }
