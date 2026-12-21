@@ -39,6 +39,8 @@ export function publicUser(u) {
         id: u.id,
         name: u.name,
         email: u.email,
+        avatar_url: u.avatar_url || null,
+        has_google: !!u.google_id,
         role: u.role,
         is_onboarded: !!Number(u.is_onboarded),
         is_disabled: !!Number(u.is_disabled),

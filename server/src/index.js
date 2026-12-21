@@ -18,6 +18,7 @@ import extrasRoutes from './routes/extras.js';
 import { ensureSchema, schema } from './migrate.js';
 import { startScheduler, tick } from './services/scheduler.js';
 import { pushReady } from './services/push.js';
+import { googleReady } from './services/google.js';
 
 // In production the built React app is served from here too, so one process runs the whole site.
 // Hosts differ in where they leave the build, so look in each place it can end up.
@@ -50,7 +51,8 @@ app.use(
                 scriptSrc: ["'self'"],
                 styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.bunny.net'],
                 fontSrc: ["'self'", 'https://fonts.bunny.net', 'data:'],
-                imgSrc: ["'self'", 'data:', 'blob:'],
+                // Profile pictures of people who signed in with Google.
+                imgSrc: ["'self'", 'data:', 'blob:', 'https://*.googleusercontent.com'],
                 mediaSrc: ["'self'", 'blob:'],
                 connectSrc: ["'self'"],
                 workerSrc: ["'self'"],
@@ -73,7 +75,7 @@ api.get('/health', async (req, res) => {
     } catch (err) {
         db = err.code || 'error';
     }
-    res.json({ ok: true, db, site: siteDir ? 'ok' : 'missing', notifications: schema.notifications ? 'ok' : 'missing', push: pushReady() ? 'ok' : 'not configured' });
+    res.json({ ok: true, db, site: siteDir ? 'ok' : 'missing', notifications: schema.notifications ? 'ok' : 'missing', push: pushReady() ? 'ok' : 'not configured', google: !googleReady() ? 'not configured' : process.env.APP_URL ? 'ok' : 'APP_URL not set' });
 });
 // For hosts that put the app to sleep: an outside timer opens this once a minute to send what is due.
 // It answers only to the secret from the server's settings, compared in constant time.

@@ -9,6 +9,8 @@ import { setSession, clearSession, publicUser, requireAuth } from '../auth.js';
 import { createUser, checkPassword, hashPassword, assertEmailFree } from '../users.js';
 import { getSettings } from '../services/settings.js';
 import { sendMail } from '../mail.js';
+import { schema } from '../migrate.js';
+import { GoogleError, googleReady, googleAuthUrl, googleIdentity } from '../services/google.js';
 
 const router = Router();
 
@@ -32,7 +34,7 @@ function hit(key) {
 
 router.get('/me', (req, res) => {
     const u = req.user && !Number(req.user.is_disabled) ? req.user : null;
-    res.json({ user: publicUser(u), google_enabled: !!(config.google.clientId && config.google.clientSecret) });
+    res.json({ user: publicUser(u), google_enabled: googleReady() });
 });
 
 router.post(
@@ -138,77 +140,78 @@ router.put(
 );
 
 // ---- Google sign-in ---------------------------------------------------------
+// Sign-up and sign-in are the same journey: Google tells us who the person is, and we either
+// find their account or make one. The login page turns the short codes below into messages.
 
-const googleReady = () => !!(config.google.clientId && config.google.clientSecret);
-const googleCallbackUrl = () => `${config.appUrl}/api/auth/google/callback`;
-const failToLogin = (res, message) => res.redirect(`${config.appUrl}/login?error=${encodeURIComponent(message)}`);
+const OAUTH_COOKIE = 'smoklyx_oauth';
+const oauthCookie = { httpOnly: true, sameSite: 'lax', secure: config.cookieSecure, path: '/' };
+const failToLogin = (res, code) => res.redirect(`${config.appUrl}/login?error=${encodeURIComponent(code)}`);
+const sameText = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 router.get('/google', (req, res) => {
-    if (!googleReady()) return failToLogin(res, 'Google sign-in is not configured.');
-    const state = crypto.randomBytes(16).toString('hex');
-    res.cookie('smoklyx_oauth', state, { httpOnly: true, sameSite: 'lax', secure: config.cookieSecure, maxAge: 10 * 60 * 1000, path: '/' });
-    const params = new URLSearchParams({
-        client_id: config.google.clientId,
-        redirect_uri: googleCallbackUrl(),
-        response_type: 'code',
-        scope: 'openid email profile',
-        state,
-    });
-    res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
+    if (!googleReady()) return failToLogin(res, 'google_off');
+    const state = crypto.randomBytes(24).toString('hex');
+    const nonce = crypto.randomBytes(24).toString('hex');
+    res.cookie(OAUTH_COOKIE, `${state}.${nonce}`, { ...oauthCookie, maxAge: 10 * 60 * 1000 });
+    res.redirect(googleAuthUrl({ state, nonce }));
 });
 
-router.get(
-    '/google/callback',
-    wrap(async (req, res) => {
-        if (!googleReady()) return failToLogin(res, 'Google sign-in is not configured.');
-        const expected = req.cookies?.smoklyx_oauth;
-        res.clearCookie('smoklyx_oauth', { path: '/' });
-        if (!req.query.code || !expected || req.query.state !== expected) return failToLogin(res, 'Google sign-in failed. Please try again.');
-
-        let profile;
+/** Find the account for a Google identity, or make one. Never makes a second account for an e-mail. */
+async function accountForGoogle(identity) {
+    const ts = sqlDateTime();
+    let user = await one('SELECT * FROM users WHERE google_id = ? LIMIT 1', [identity.sub]);
+    if (!user) {
+        user = await one('SELECT * FROM users WHERE email = ? LIMIT 1', [identity.email]);
+        if (user?.google_id) throw new GoogleError('google_other_account');
+        // Google has confirmed this address belongs to the person, so the existing account is theirs.
+        if (user) await update('users', { google_id: identity.sub, email_verified_at: user.email_verified_at || ts, updated_at: ts }, 'id = ?', [user.id]);
+    }
+    if (!user) {
         try {
-            const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({
-                    code: String(req.query.code),
-                    client_id: config.google.clientId,
-                    client_secret: config.google.clientSecret,
-                    redirect_uri: googleCallbackUrl(),
-                    grant_type: 'authorization_code',
-                }),
-            });
-            const tokens = await tokenRes.json();
-            if (!tokens.access_token) throw new Error('no token');
-            profile = await (await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: `Bearer ${tokens.access_token}` } })).json();
-        } catch {
-            return failToLogin(res, 'Google sign-in failed. Please try again.');
-        }
-        if (!profile?.sub) return failToLogin(res, 'Google sign-in failed. Please try again.');
-        if (!profile.email) return failToLogin(res, 'Your Google account has no email on file.');
-
-        const email = String(profile.email).toLowerCase();
-        let user = await one('SELECT * FROM users WHERE google_id = ? LIMIT 1', [profile.sub]);
-        if (!user) {
-            user = await one('SELECT * FROM users WHERE email = ? LIMIT 1', [email]);
-            if (user) await update('users', { google_id: profile.sub, updated_at: sqlDateTime() }, 'id = ?', [user.id]);
-        }
-        if (!user) {
             user = await createUser({
-                name: profile.name || profile.given_name || email.split('@')[0],
-                email,
+                name: identity.name || identity.email.split('@')[0],
+                email: identity.email,
                 password: crypto.randomBytes(30).toString('hex'),
-                googleId: profile.sub,
+                googleId: identity.sub,
                 verified: true,
             });
-        } else {
-            await getSettings(user.id);
+        } catch (err) {
+            // Two sign-ins at the same moment: the other one made the account first.
+            if (err.code !== 'ER_DUP_ENTRY') throw err;
+            user = await one('SELECT * FROM users WHERE google_id = ? LIMIT 1', [identity.sub]);
+            if (!user) throw err;
         }
-        if (Number(user.is_disabled)) return failToLogin(res, 'This account has been disabled.');
+    } else {
+        await getSettings(user.id);
+    }
+    if (schema.avatar && identity.picture && identity.picture !== user.avatar_url) {
+        await update('users', { avatar_url: identity.picture }, 'id = ?', [user.id]);
+    }
+    return user;
+}
+
+router.get('/google/callback', async (req, res) => {
+    try {
+        if (!googleReady()) return failToLogin(res, 'google_off');
+        const [state = '', nonce = ''] = String(req.cookies?.[OAUTH_COOKIE] || '').split('.');
+        res.clearCookie(OAUTH_COOKIE, oauthCookie);
+
+        // The person pressed Cancel on Google's page, or Google refused the request.
+        if (req.query.error) return failToLogin(res, req.query.error === 'access_denied' ? 'google_cancelled' : 'google_failed');
+        // The answer must belong to a sign-in this browser started a moment ago.
+        if (!req.query.code || !state || !nonce || !sameText(String(req.query.state || ''), state)) return failToLogin(res, 'google_expired');
+
+        const identity = await googleIdentity(req.query.code, nonce);
+        const user = await accountForGoogle(identity);
+        if (Number(user.is_disabled)) return failToLogin(res, 'account_disabled');
 
         setSession(res, user.id, true);
         res.redirect(`${config.appUrl}/dashboard`);
-    }),
-);
+    } catch (err) {
+        const code = err instanceof GoogleError ? err.code : 'signin_failed';
+        console.error(`Google sign-in failed [${code}]: ${err.code && !(err instanceof GoogleError) ? err.code : err.message}`);
+        if (!res.headersSent) failToLogin(res, code);
+    }
+});
 
 export default router;

@@ -73,7 +73,24 @@ function PasswordField({ id, label, autoComplete, hint, value, onChange, errors 
     );
 }
 
-function GoogleButton() {
+// Sign-in with Google comes back to this page with a short code when it does not work out.
+const SIGNIN_ERRORS = {
+    google_cancelled: 'Google sign-in was cancelled. You can try again whenever you like.',
+    google_expired: 'That sign-in took too long or was opened in another tab. Please try again.',
+    google_failed: 'Google sign-in did not go through. Please try again.',
+    google_invalid: 'We could not confirm your Google account. Please try again.',
+    google_unverified: 'Your email address has not been verified with Google yet. Verify it with Google, or log in with your password.',
+    google_no_email: 'Your Google account did not share an email address, so we cannot sign you in with it.',
+    google_other_account: 'This email is already linked to a different Google account. Log in with your password instead.',
+    google_unavailable: 'We could not reach Google just now. Please try again in a moment.',
+    google_setup: 'Google sign-in is not available right now. Please log in with your email and password.',
+    google_off: 'Google sign-in is not available right now. Please log in with your email and password.',
+    account_disabled: 'This account has been disabled.',
+    signin_failed: 'We could not sign you in just now. Please try again in a moment.',
+};
+const signinError = (code) => (code ? SIGNIN_ERRORS[code] || SIGNIN_ERRORS.google_failed : null);
+
+function GoogleButton({ label = 'Continue with Google' }) {
     const { googleEnabled } = useAuth();
     if (!googleEnabled) return null;
     return (
@@ -81,7 +98,7 @@ function GoogleButton() {
             <div className="sx-auth__divider" role="separator"><span>or</span></div>
             <a href="/api/auth/google" className="sx-btn sx-btn--ghost sx-btn--lg sx-btn--block">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.600-.2-2.300H12v4.400h6.500a5.500 5.500 0 0 1-2.400 3.600v3h3.900c2.300-2.100 3.500-5.200 3.500-8.700Z"/><path fill="#34A853" d="M12 24c3.200 0 6-1.100 8-2.900l-3.900-3c-1.100.7-2.500 1.200-4.100 1.200-3.100 0-5.800-2.100-6.700-5H1.300v3.100A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.300 14.300a7.200 7.200 0 0 1 0-4.600V6.600H1.300a12 12 0 0 0 0 10.800l4-3.100Z"/><path fill="#EA4335" d="M12 4.800c1.800 0 3.300.6 4.600 1.800l3.400-3.400A12 12 0 0 0 1.300 6.600l4 3.100c.900-2.900 3.600-4.900 6.700-4.900Z"/></svg>
-                <span>Continue with Google</span>
+                <span>{label}</span>
             </a>
         </>
     );
@@ -125,7 +142,7 @@ export function Login() {
     if (redirect) return redirect;
 
     const notice = params.get('status');
-    const oauthError = params.get('error');
+    const oauthError = signinError(params.get('error'));
     const onSubmit = f.submit(async (v) => {
         const data = await api.post('/api/auth/login', v);
         setUser(data.user);
@@ -200,7 +217,7 @@ export function Register() {
                 <p className="sx-auth__fine">Small steps = Big change</p>
             </form>
 
-            <GoogleButton />
+            <GoogleButton label="Sign up with Google" />
             <p className="sx-auth__switch">Already have an account? <Link to="/login">Log in</Link></p>
         </AuthShell>
     );

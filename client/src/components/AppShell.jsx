@@ -111,7 +111,7 @@ export function TopBar() {
                             ) : null}
                             <InstallButton />
                             <BellButton />
-                            <NavLink to="/profile" className="sx-avatar" title={user.name} aria-label={`Profile: ${user.name}`}>{initials(user.name)}</NavLink>
+                            <NavLink to="/profile" className="sx-avatar" title={user.name} aria-label={`Profile: ${user.name}`}>{user.avatar_url ? <img className="sx-avatar__img" src={user.avatar_url} alt="" referrerPolicy="no-referrer" /> : initials(user.name)}</NavLink>
                             <button type="button" className="sx-iconbtn sx-iconbtn--danger" aria-label="Log out" title="Log out" onClick={onLogout}>
                                 <Icon name="log-out" />
                             </button>

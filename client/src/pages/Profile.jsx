@@ -218,7 +218,7 @@ export default function Profile() {
     return (
         <div className="profile-premium-root mx-auto space-y-6 sm:space-y-8 pb-4" ref={ref}>
             <div className="profile-premium-animate profile-premium-hero p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5">
-                <div className="profile-premium-avatar" aria-hidden="true">{initials(user.name)}</div>
+                <div className="profile-premium-avatar" aria-hidden="true">{user.avatar_url ? <img className="sx-avatar__img" src={user.avatar_url} alt="" referrerPolicy="no-referrer" /> : initials(user.name)}</div>
                 <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold uppercase tracking-widest text-indigo-700 mb-1">Account</p>
                     <h1 className="text-2xl sm:text-3xl text-on-glass">{user.name}</h1>

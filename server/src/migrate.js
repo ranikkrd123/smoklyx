@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { pool, value } from './db.js';
 
 /** What the running code may rely on. Filled in by ensureSchema(). */
-export const schema = { notifications: false, clientUuid: false, journal: false, nicotine: false, buddies: false };
+export const schema = { notifications: false, clientUuid: false, journal: false, nicotine: false, buddies: false, avatar: false };
 
 const migrationDir = fileURLToPath(new URL('../db/migrations/', import.meta.url));
 
@@ -57,6 +57,7 @@ export async function ensureSchema() {
         schema.journal = (await columnExists('cigarette_events', 'mood')) && (await columnExists('cigarette_events', 'note'));
         schema.nicotine = await tableExists('nicotine_logs');
         schema.buddies = (await tableExists('buddies')) && (await tableExists('buddy_invites'));
+        schema.avatar = await columnExists('users', 'avatar_url');
         if (!schema.journal || !schema.nicotine || !schema.buddies) console.error('Some newer tables are missing: run server/db/migrations/2026_12_21_extras.sql by hand.');
         if (!schema.notifications) console.error('Notification tables are missing: run server/db/migrations/2026_12_18_notifications.sql by hand.');
     } catch (err) {
