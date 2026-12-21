@@ -304,6 +304,34 @@ let lastSchemaCheck = 0;
  * One pass. Safe to call from several places at once: a database lock lets one through
  * and the others return straight away.
  */
+/**
+ * One welcome notification per account, ever: for everyone already here the first time this runs,
+ * and for each new account within a minute of signing up. The date on the account is set first,
+ * so a second server or a restart cannot send it twice.
+ */
+export async function runWelcome(now = new Date(), onlyUserId = null) {
+    if (!schema.welcomeNote) return 0;
+    const users = await query(
+        `SELECT id, name FROM users WHERE welcome_notified_at IS NULL AND is_disabled = 0 ${onlyUserId ? 'AND id = ?' : ''} ORDER BY id LIMIT 200`,
+        onlyUserId ? [onlyUserId] : [],
+    );
+    let sent = 0;
+    for (const u of users) {
+        const [res] = await pool.query('UPDATE users SET welcome_notified_at = ? WHERE id = ? AND welcome_notified_at IS NULL', [sqlDateTime(now), u.id]);
+        if (!res.affectedRows) continue;
+        const first = String(u.name || '').trim().split(/\s+/)[0];
+        const made = await notify(u.id, 'announcement', {
+            title: first ? `Welcome to ${config.appName}, ${first}` : `Welcome to ${config.appName}`,
+            message: 'Log each cigarette in a tap and watch the gaps between them grow. When a craving hits, press Craving SOS. We are glad you are here.',
+            url: '/dashboard',
+            dedupeKey: 'welcome',
+            now,
+        });
+        if (made) sent += 1;
+    }
+    return sent;
+}
+
 export async function tick(now = new Date()) {
     if (running) return { skipped: 'busy' };
     running = true;
@@ -320,7 +348,7 @@ export async function tick(now = new Date()) {
         const [[lock]] = await conn.query("SELECT GET_LOCK('smoklyx_notify_tick', 0) AS ok");
         if (Number(lock.ok) !== 1) return { skipped: 'locked' };
 
-        const out = { reminders: 0, risk: 0, gaps: 0, delays: 0, retries: 0 };
+        const out = { welcome: 0, reminders: 0, risk: 0, gaps: 0, delays: 0, retries: 0 };
         const step = async (name, fn) => {
             try {
                 out[name] = await fn();
@@ -333,6 +361,7 @@ export async function tick(now = new Date()) {
             const ts = sqlDateTime(now);
             await pool.query('INSERT IGNORE INTO notification_preferences (user_id, created_at, updated_at) SELECT id, ?, ? FROM users', [ts, ts]);
         });
+        await step('welcome', () => runWelcome(now));
         await step('reminders', () => runReminders(now));
         await step('risk', () => runRiskAlerts(now));
         await step('gaps', () => runGapAlerts(now));

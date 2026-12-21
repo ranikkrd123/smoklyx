@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { pool, value } from './db.js';
 
 /** What the running code may rely on. Filled in by ensureSchema(). */
-export const schema = { notifications: false, clientUuid: false, journal: false, nicotine: false, buddies: false, avatar: false, emailPrefs: false, welcome: false, sos: false, smart: false };
+export const schema = { notifications: false, clientUuid: false, journal: false, nicotine: false, buddies: false, avatar: false, emailPrefs: false, welcome: false, sos: false, smart: false, welcomeNote: false };
 
 /** What went wrong the last time the database was brought up to date: an error code and the statement's first words. */
 export const migrationErrors = [];
@@ -74,6 +74,7 @@ export async function ensureSchema() {
         schema.buddies = (await tableExists('buddies')) && (await tableExists('buddy_invites'));
         schema.avatar = await columnExists('users', 'avatar_url');
         schema.welcome = await columnExists('users', 'welcome_sent_at');
+        schema.welcomeNote = await columnExists('users', 'welcome_notified_at');
         schema.sos = await tableExists('craving_sessions');
         schema.smart = await columnExists('notification_preferences', 'risk_alerts');
         schema.emailPrefs = (await columnExists('notification_preferences', 'email_weekly_report')) && (await columnExists('notification_preferences', 'email_reminders')) && (await columnExists('notification_preferences', 'email_alerts'));

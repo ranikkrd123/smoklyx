@@ -210,6 +210,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `google_id` varchar(255) DEFAULT NULL,
   `avatar_url` varchar(512) DEFAULT NULL,
   `welcome_sent_at` datetime DEFAULT NULL,
+  `welcome_notified_at` datetime DEFAULT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
   `password` varchar(255) NOT NULL,
   `role` varchar(32) NOT NULL DEFAULT 'user',
