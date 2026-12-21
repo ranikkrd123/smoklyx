@@ -33,6 +33,14 @@ const siteDir = [
 const app = express();
 if (config.isProd) app.set('trust proxy', 1);
 
+// One address for the site: www.<site> goes to <site>. Sign-in cookies belong to a single host, so
+// a visitor who stays on the other one would be signed out, and Google sign-in would fail.
+const siteUrl = new URL(config.appUrl);
+app.use((req, res, next) => {
+    if (req.hostname !== `www.${siteUrl.hostname}`) return next();
+    res.redirect(req.method === 'GET' || req.method === 'HEAD' ? 301 : 308, `${siteUrl.origin}${req.originalUrl}`);
+});
+
 app.use(
     helmet({
         // The page loads its fonts from Google and plays its own audio; everything else is same-origin.
