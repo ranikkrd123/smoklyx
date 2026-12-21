@@ -1,0 +1,81 @@
+/*
+ * Dark theme: the few places that used a fixed light colour instead of a token.
+ * The tokens themselves are swapped in design-system.css (html.dark); this file
+ * only catches what they cannot reach. Each rule starts with html.dark, so it
+ * wins over the page sheets whatever order they load in.
+ */
+
+/* ---------- App chrome --------------------------------------------------- */
+html.dark .sx-topbar { background: rgba(15, 15, 34, 0.88); }
+html.dark .sx-footer { background: rgba(23, 23, 47, 0.6); }
+html.dark .mobile-bottom-dock { background: rgba(26, 26, 54, 0.96); }
+html.dark .dash-jump { background: rgba(15, 15, 34, 0.92); }
+html.dark .sx-bell[aria-current="page"] { background: rgba(124, 123, 245, 0.18); color: var(--sx-clay-deep); }
+html.dark .sx-flash--error { color: #F5C4BF; }
+html.dark #pwa-sync-pill { background: rgba(26, 26, 54, 0.92); border-color: var(--sx-line-strong); color: var(--sx-clay-deep); }
+html.dark #pwa-sync-pill.is-done { color: var(--sx-sage-deep); }
+html.dark .sx-btn--ink:hover { background: #fff; color: #101026; }
+html.dark .sx-btn--danger:hover { background: #C9584F; }
+
+/* ---------- Hover tints and soft fills ----------------------------------- */
+html.dark .sx-link-btn:hover,
+html.dark .sx-btn--soft:hover { background: #33308A; }
+html.dark .sx-link-btn--danger:hover { background: #5A1F24; }
+html.dark .premium-btn-panic:hover { background: #0E4D3D; }
+html.dark .profile-premium-danger-zone { background: rgba(224, 116, 107, 0.08); border-color: rgba(224, 116, 107, 0.35); }
+
+/* Amber text sat on a pale amber fill; on the deep fill it needs to be light. */
+html.dark .sx-pill--amber,
+html.dark .dash-stat__icon--amber,
+html.dark .dash-kv--amber dt,
+html.dark .ach-icon-wrap,
+html.dark .fe-feature__icon--amber,
+html.dark .cal-yellow,
+html.dark .nextgen-delay-ai { color: #F1D4A3; }
+
+/* The breathing circles keep their glow, in a deeper green. */
+html.dark .breathe-ring,
+html.dark .craving-breath-circle,
+html.dark .nextgen-breath { background: radial-gradient(circle at 35% 30%, #1B7A61, var(--sx-sage-soft) 55%, #0E4D3D); }
+
+/* ---------- Notification center ------------------------------------------ */
+html.dark .nx {
+    --nx-ink: #EDEDFA;
+    --nx-ink-2: #C6C6E0;
+    --nx-muted: #9C9CBC;
+    --nx-glass: rgba(26, 26, 54, 0.72);
+    --nx-glass-strong: rgba(37, 37, 74, 0.9);
+    --nx-line: rgba(223, 223, 242, 0.12);
+    --nx-hair: rgba(124, 123, 245, 0.24);
+    --nx-tint: rgba(124, 123, 245, 0.16);
+    --nx-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.25);
+    --nx-shadow-lg: 0 22px 50px rgba(0, 0, 0, 0.5);
+}
+html.dark .nx-glass { background: var(--nx-glass); box-shadow: var(--nx-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+html.dark .nx-btn--soft,
+html.dark .nx-iconbtn:hover,
+html.dark .nx-chip__n,
+html.dark .nx-tag,
+html.dark .nx-back,
+html.dark .nx-status,
+html.dark .nx-row__icon,
+html.dark .nx-steps svg { color: #B9BBFC; }
+html.dark .nx-chip[aria-pressed="true"] .nx-chip__n { color: #fff; }
+html.dark .nx-btn--danger,
+html.dark .nx-iconbtn--danger:hover { color: #F5A19A; }
+html.dark .nx-tag--quiet { color: #B4B4D2; }
+html.dark .nx-note--error { background: rgba(224, 116, 107, 0.14); color: #F5C4BF; }
+html.dark .nx-skeleton { background: linear-gradient(100deg, rgba(255, 255, 255, 0.04) 30%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.04) 70%); background-size: 200% 100%; }
+html.dark .nx-time,
+html.dark .nx-select { background: rgba(15, 15, 34, 0.7); color: var(--nx-ink); }
+html.dark .nx-seg__btn[aria-checked="true"] { background: #33308A; color: #fff; box-shadow: none; }
+html.dark .nx-status--on { color: #77D3B1; }
+html.dark .nx-status--warn { color: #F1D4A3; }
+html.dark .nx-status--off { color: #B4B4D2; }
+html.dark .nx-saved__pill { background: rgba(237, 237, 250, 0.92); color: #101026; }
+html.dark .nx-saved__pill--error { background: #B42318; color: #fff; }
+
+/* ---------- Form controls from the forms plugin -------------------------- */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark select,
+html.dark textarea { color-scheme: dark; }

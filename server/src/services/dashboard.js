@@ -9,6 +9,7 @@ import * as nextgen from './nextgen.js';
 import { gapDashboardPayload } from './gap.js';
 import { habitDashboardPayload } from './habit.js';
 import { getSettings } from './settings.js';
+import { nicotinePayload } from './extras.js';
 
 function buildAiInsights(todayN, limit, consecutiveOver, streakUnder, avg7, prevAvg) {
     const insights = [];
@@ -62,7 +63,13 @@ export async function buildDashboardPayload(userId) {
     const plan = await one('SELECT * FROM reduction_plans WHERE user_id = ? AND is_active = 1 ORDER BY id DESC LIMIT 1', [userId]);
     const reduction = plan ? behavior.activeReductionPayload(plan, todayN) : { active: false, completed: false };
 
-    const recovery = behavior.recoveryProgress(await behavior.minutesSinceLastSmoke(userId));
+    const minutesSince = await behavior.minutesSinceLastSmoke(userId);
+    const recovery = {
+        ...behavior.recoveryProgress(minutesSince),
+        steps: behavior.recoverySteps(),
+        // The screen counts from this moment, so the timeline moves without asking again.
+        last_smoke_at: minutesSince === null ? null : new Date(Date.now() - minutesSince * 60000).toISOString(),
+    };
     const cigsPerDayEstimate = avg7 > 0 ? avg7 : Math.max(1, todayN);
     const goalAmount = settings.savings_goal_amount ? Number(settings.savings_goal_amount) : null;
 
@@ -122,6 +129,7 @@ export async function buildDashboardPayload(userId) {
         future_projection: await nextgen.futureProjection(userId, settings),
         weekly_review: await nextgen.weeklyReview(userId),
         personal_goal: await nextgen.personalGoalLine(userId),
+        nicotine: await nicotinePayload(userId),
         nextgen_options: { community_coming_soon: true, voice_coming_soon: true, location_coming_soon: true },
     };
 }

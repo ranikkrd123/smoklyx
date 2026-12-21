@@ -1,6 +1,19 @@
 import { query, value } from '../db.js';
 import { today, subDays, startOfMonth, endOfMonth, daysInMonth, dateRange, parse, round } from '../time.js';
 import { logsBetween, lastSevenDaysSeries, totalForRange } from './stats.js';
+import { getPrefs } from './notify.js';
+import { localParts } from './tz.js';
+import { schema } from '../migrate.js';
+
+/** The person's time zone if we know it, so "8 PM" means their evening. The app's days stay on UTC. */
+export async function timeZoneOf(userId) {
+    if (!schema.notifications) return 'UTC';
+    try {
+        return (await getPrefs(userId))?.timezone || 'UTC';
+    } catch {
+        return 'UTC';
+    }
+}
 
 const TRIGGER_LABELS = { stress: 'Stress', boredom: 'Boredom', after_food: 'After food', social: 'Social', habit: 'Habit' };
 export const TRIGGER_KEYS = Object.keys(TRIGGER_LABELS);
@@ -15,8 +28,9 @@ function formatHourLabel(hour) {
 
 export async function hourlyDistribution(userId, days = 30) {
     const rows = await query('SELECT logged_at FROM cigarette_events WHERE user_id = ? AND logged_at >= ?', [userId, sinceDays(days)]);
+    const tz = await timeZoneOf(userId);
     const hours = new Array(24).fill(0);
-    for (const row of rows) hours[Number(String(row.logged_at).slice(11, 13))]++;
+    for (const row of rows) hours[Math.floor(localParts(parse(row.logged_at), tz).minutes / 60)]++;
 
     let peakHour = null;
     let max = 0;
@@ -79,13 +93,21 @@ export async function minutesSinceLastSmoke(userId) {
     return Math.trunc((Date.now() - parse(last).getTime()) / 60000);
 }
 
+// What is commonly reported after the last cigarette. Rough guides, not promises: bodies differ.
 const MILESTONES = [
-    { min: 20, label: 'Heart rate returning toward normal' },
-    { min: 60 * 12, label: 'Circulation improves' },
-    { min: 24 * 60, label: 'CO level normalizing' },
-    { min: 48 * 60, label: 'Nerve endings regrow' },
-    { min: 365 * 24 * 60, label: 'Heart disease risk drops' },
+    { min: 20, when: '20 minutes', label: 'Heart rate and blood pressure begin to settle' },
+    { min: 8 * 60, when: '8 hours', label: 'Carbon monoxide in the blood has roughly halved' },
+    { min: 12 * 60, when: '12 hours', label: 'Carbon monoxide is back to a normal level' },
+    { min: 24 * 60, when: '24 hours', label: 'The risk of a heart attack starts to fall' },
+    { min: 48 * 60, when: '2 days', label: 'Taste and smell begin to sharpen' },
+    { min: 72 * 60, when: '3 days', label: 'Breathing feels easier as the airways relax' },
+    { min: 14 * 24 * 60, when: '2 weeks', label: 'Circulation and lung function improve' },
+    { min: 30 * 24 * 60, when: '1 month', label: 'Coughing and shortness of breath ease' },
+    { min: 365 * 24 * 60, when: '1 year', label: 'The added risk of heart disease is about half a smoker\u2019s' },
 ];
+
+/** The whole timeline, for a screen that counts towards each step from the last cigarette. */
+export const recoverySteps = () => MILESTONES.map((m) => ({ minutes: m.min, when: m.when, label: m.label }));
 
 export function recoveryProgress(minutesSince) {
     if (minutesSince === null) {

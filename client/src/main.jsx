@@ -7,7 +7,9 @@ import App from './App.jsx';
 import { AuthProvider } from './lib/auth.jsx';
 import { AlertProvider } from './components/Alert.jsx';
 import { initPwa } from './lib/pwa.js';
+import { initTheme } from './lib/theme.js';
 
+initTheme();
 initPwa();
 
 createRoot(document.getElementById('root')).render(

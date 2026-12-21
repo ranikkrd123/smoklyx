@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS `cigarette_events` (
   `trigger_type` varchar(32) NOT NULL,
   `gap_seconds` int(10) unsigned DEFAULT NULL,
   `client_uuid` varchar(64) DEFAULT NULL,
+  `mood` varchar(16) DEFAULT NULL,
+  `note` varchar(280) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -294,5 +296,34 @@ CREATE TABLE IF NOT EXISTS `push_deliveries` (
   KEY `push_deliveries_user_created_index` (`user_id`,`created_at`),
   CONSTRAINT `push_deliveries_notification_id_foreign` FOREIGN KEY (`notification_id`) REFERENCES `notifications` (`id`) ON DELETE CASCADE,
   CONSTRAINT `push_deliveries_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `nicotine_logs` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `kind` varchar(16) NOT NULL,
+  `logged_at` datetime NOT NULL,
+  `created_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `nicotine_logs_user_id_logged_at_index` (`user_id`,`logged_at`),
+  CONSTRAINT `nicotine_logs_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `buddy_invites` (
+  `user_id` bigint(20) unsigned NOT NULL,
+  `code` varchar(32) NOT NULL,
+  `created_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`user_id`),
+  UNIQUE KEY `buddy_invites_code_unique` (`code`),
+  CONSTRAINT `buddy_invites_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS `buddies` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `buddy_id` bigint(20) unsigned NOT NULL,
+  `created_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `buddies_user_buddy_unique` (`user_id`,`buddy_id`),
+  KEY `buddies_buddy_id_index` (`buddy_id`),
+  CONSTRAINT `buddies_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `buddies_buddy_id_foreign` FOREIGN KEY (`buddy_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET FOREIGN_KEY_CHECKS = 1;

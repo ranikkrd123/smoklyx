@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { pool, value } from './db.js';
 
 /** What the running code may rely on. Filled in by ensureSchema(). */
-export const schema = { notifications: false, clientUuid: false };
+export const schema = { notifications: false, clientUuid: false, journal: false, nicotine: false, buddies: false };
 
-const migrationFile = fileURLToPath(new URL('../db/migrations/2026_12_18_notifications.sql', import.meta.url));
+const migrationDir = fileURLToPath(new URL('../db/migrations/', import.meta.url));
 
 const columnExists = async (table, column) =>
     !!(await value('SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ? LIMIT 1', [table, column]));
@@ -17,10 +17,12 @@ const indexExists = async (table, index) =>
 const tableExists = async (table) =>
     !!(await value('SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ? LIMIT 1', [table]));
 
-/** Split the migration file into statements, skipping comment lines. */
+/** Every migration file, oldest first, split into statements with comment lines skipped. */
 function statements() {
-    const sql = fs
-        .readFileSync(migrationFile, 'utf8')
+    const files = fs.readdirSync(migrationDir).filter((f) => f.endsWith('.sql')).sort();
+    const sql = files
+        .map((f) => fs.readFileSync(migrationDir + f, 'utf8'))
+        .join('\n')
         .split('\n')
         .filter((line) => !line.trim().startsWith('--'))
         .join('\n');
@@ -52,6 +54,10 @@ export async function ensureSchema() {
         schema.notifications =
             (await tableExists('notifications')) && (await tableExists('notification_preferences')) && (await tableExists('push_deliveries')) && (await columnExists('push_subscriptions', 'device_name'));
         schema.clientUuid = await columnExists('cigarette_events', 'client_uuid');
+        schema.journal = (await columnExists('cigarette_events', 'mood')) && (await columnExists('cigarette_events', 'note'));
+        schema.nicotine = await tableExists('nicotine_logs');
+        schema.buddies = (await tableExists('buddies')) && (await tableExists('buddy_invites'));
+        if (!schema.journal || !schema.nicotine || !schema.buddies) console.error('Some newer tables are missing: run server/db/migrations/2026_12_21_extras.sql by hand.');
         if (!schema.notifications) console.error('Notification tables are missing: run server/db/migrations/2026_12_18_notifications.sql by hand.');
     } catch (err) {
         console.error(`Could not check the database (${err.code || err.message}). Notifications stay off until it is reachable.`);

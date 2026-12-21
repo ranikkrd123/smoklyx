@@ -58,7 +58,7 @@ Then open http://localhost:5050 (or whatever `PORT` you set). In production set 
 - Node version: 22
 - Install: `npm install` · Build: `npm run build` · Start: `npm start` (entry file `index.js`)
 - Set the variables from `server/.env.example` in the host's environment settings instead of a file. The host supplies `PORT` itself.
-- Create the tables once by importing `server/db/schema.sql` in phpMyAdmin. Later changes to the tables are applied by the app itself when it starts.
+- Create the tables once by importing `server/db/schema.sql` in phpMyAdmin. Later changes to the tables are applied by the app itself when it starts (every file in `server/db/migrations/`, oldest first). If the database user may not change tables, run those files by hand.
 - Open `<your address>/api/health` to check the result: it shows whether the database, the site files, the notification tables and push are working.
 - If the host puts the app to sleep when nobody is visiting, reminders stop too. See "Keeping reminders running" below.
 
@@ -69,9 +69,10 @@ Then open http://localhost:5050 (or whatever `PORT` you set). In production set 
 | `/` | Landing page | Everyone |
 | `/login`, `/register`, `/forgot-password` | Sign-in pages | Signed-out visitors |
 | `/dashboard` | Today's count, gaps, tools, calendar | Signed-in users |
-| `/history` | Weekly and hourly charts | Signed-in users |
+| `/history` | This week against last week, weekly and hourly charts, the craving journal | Signed-in users |
 | `/leaderboard` | This week's ranking | Signed-in users |
-| `/profile` | Name, e-mail, password, delete account | Signed-in users |
+| `/buddies` | Invite a friend by link; buddies see each other's streak and weekly total | Signed-in users |
+| `/profile` | Name, e-mail, password, light or dark theme, data download (CSV), delete account | Signed-in users |
 | `/notifications` | Notification center: history, unread, filters | Signed-in users |
 | `/notifications/settings` | What to send, schedule, quiet hours, devices, install steps | Signed-in users |
 | `/admin/users` | Manage users | Admins and super admins |

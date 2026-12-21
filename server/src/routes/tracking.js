@@ -13,6 +13,7 @@ import { syncAfterSmoke } from '../services/achievements.js';
 import { savePersonalGoal } from '../services/nextgen.js';
 import { afterCigarette } from '../services/alerts.js';
 import { schema } from '../migrate.js';
+import { weekSummary, journalFields, MOODS } from '../services/extras.js';
 
 const router = Router();
 const payload = (req) => buildDashboardPayload(req.user.id);
@@ -39,6 +40,7 @@ router.get(
             lifeMonth: stats.lifeLostBreakdown(monthTotal),
             moneyWeek: stats.moneyForCount(weekTotal, price),
             moneyMonth: stats.moneyForCount(monthTotal, price),
+            weekSummary: await weekSummary(id),
         });
     }),
 );
@@ -82,6 +84,8 @@ router.post(
             client_id: { sometimes: true, nullable: true, string: true, max: 64 },
             occurred_at: { sometimes: true, nullable: true, string: true, max: 40 },
             queued_for: { sometimes: true, nullable: true, integer: true },
+            mood: { sometimes: true, nullable: true, string: true, in: MOODS },
+            note: { sometimes: true, nullable: true, string: true, max: 280 },
         });
         const id = req.user.id;
 
@@ -128,6 +132,7 @@ router.post(
 
         const event = { user_id: id, logged_at: atTs, trigger_type: data.trigger_type, gap_seconds: gapSeconds, created_at: nowTs, updated_at: nowTs };
         if (clientId) event.client_uuid = clientId;
+        Object.assign(event, journalFields(data));
         let eventId;
         try {
             eventId = await insert('cigarette_events', event);

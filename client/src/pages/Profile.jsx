@@ -4,7 +4,9 @@ import Icon from '../components/Icon.jsx';
 import Modal from '../components/Modal.jsx';
 import { api } from '../lib/api.js';
 import { useAuth, initials } from '../lib/auth.jsx';
-import { showFlash } from '../lib/store.js';
+import { showFlash, useStore } from '../lib/store.js';
+import { themeState, setTheme } from '../lib/theme.js';
+import '../styles/extras.css';
 import { useEnter } from '../lib/page.jsx';
 import { useTitle } from '../lib/hooks.js';
 import '../styles/profile-premium.css';
@@ -199,6 +201,7 @@ export default function Profile() {
     const { user, setUser } = useAuth();
     const navigate = useNavigate();
     const ref = useEnter(true, '.profile-premium-animate');
+    const theme = useStore(themeState);
 
     const restartTour = async () => {
         const data = await api.post('/api/onboarding/restart');
@@ -233,6 +236,35 @@ export default function Profile() {
                 <ProfileInfo />
                 <PasswordCard />
                 <DeleteCard />
+            </div>
+
+            <div className="profile-premium-animate profile-premium-card p-5 sm:p-6">
+                <div className="flex gap-4">
+                    <div className="profile-premium-icon"><Icon name="moon" className="w-5 h-5" /></div>
+                    <div className="min-w-0 flex-1">
+                        <h2 className="text-base font-semibold text-on-glass" id="appearance-title">Appearance</h2>
+                        <p className="text-sm text-on-glass-muted mt-1">Light, dark, or the same as this device. Saved on this device only.</p>
+                        <div className="theme-seg mt-4" role="radiogroup" aria-labelledby="appearance-title">
+                            {[['light', 'Light'], ['dark', 'Dark'], ['system', 'Device']].map(([key, label]) => (
+                                <button type="button" key={key} role="radio" aria-checked={theme === key} className="theme-seg__btn" onClick={() => setTheme(key)}>{label}</button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="profile-premium-animate profile-premium-card p-5 sm:p-6">
+                <div className="flex gap-4">
+                    <div className="profile-premium-icon"><Icon name="file-down" className="w-5 h-5" /></div>
+                    <div className="min-w-0 flex-1">
+                        <h2 className="text-base font-semibold text-on-glass">Your data</h2>
+                        <p className="text-sm text-on-glass-muted mt-1">Download everything you have logged as a spreadsheet file (CSV): daily totals, every cigarette with its trigger, mood and note, and other nicotine. Useful to show a doctor.</p>
+                        <a href="/api/export.csv" download className="mt-4 inline-flex items-center gap-2 rounded-xl border border-ink-200 bg-ink-50 px-4 py-2.5 text-sm font-medium text-on-glass hover:bg-ink-100 transition-colors">
+                            <Icon name="download" className="w-4 h-4" />
+                            Download my data
+                        </a>
+                    </div>
+                </div>
             </div>
 
             <div className="profile-premium-animate profile-premium-card p-5 sm:p-6">

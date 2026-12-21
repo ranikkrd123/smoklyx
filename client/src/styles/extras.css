@@ -1,0 +1,113 @@
+/*
+ * Styles for the newer features: the live recovery timeline, other nicotine,
+ * the craving journal, the week summary, share cards and buddies.
+ * Everything is built from the sx-* tokens, so it follows light and dark.
+ */
+
+/* ---------- Recovery timeline ------------------------------------------- */
+.rec-timeline { margin-top: 1.1rem; }
+.rec-step { align-items: flex-start; }
+.rec-step > div { flex: 1; min-width: 0; }
+.rec-step .premium-recovery-dot {
+    display: flex; align-items: center; justify-content: center;
+    width: 1.15rem; height: 1.15rem; margin-top: 0.1rem;
+    background: var(--sx-paper-deep); box-shadow: none; color: #fff;
+}
+.rec-step .premium-recovery-dot svg { width: 0.75rem; height: 0.75rem; }
+.rec-step:not(:last-child)::before { left: 0.55rem; top: 1.35rem; background: var(--sx-line-strong); }
+.rec-step--done .premium-recovery-dot { background: var(--sx-sage); }
+.rec-step--done:not(:last-child)::before { background: var(--sx-sage); }
+.rec-step--next .premium-recovery-dot { background: var(--sx-surface); box-shadow: inset 0 0 0 2px var(--sx-clay), 0 0 0 4px var(--sx-clay-tint); }
+.rec-step:not(.rec-step--done):not(.rec-step--next) strong { color: var(--sx-muted); }
+.rec-step__state { flex: none; padding-top: 0.1rem; font-size: var(--sx-text-xs); font-weight: 600; color: var(--sx-muted); white-space: nowrap; }
+.rec-step--done .rec-step__state { color: var(--sx-sage-deep); }
+.rec-step--next .rec-step__state { color: var(--sx-clay-deep); }
+.rec-toggle { margin-top: 0.9rem; }
+
+/* ---------- Other nicotine ---------------------------------------------- */
+.nic-list { margin: 0.9rem 0 0; padding: 0; list-style: none; }
+.nic-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0; border-top: 1px solid var(--sx-line); }
+.nic-row:first-child { border-top: 0; }
+.nic-row__name { flex: 1; min-width: 0; font-size: var(--sx-text-sm); font-weight: 500; color: var(--sx-ink); }
+.nic-row__count { min-width: 2rem; text-align: center; font-family: var(--sx-font-serif); font-size: var(--sx-text-lg); color: var(--sx-ink); }
+.nic-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid var(--sx-line-strong); background: var(--sx-surface-2); color: var(--sx-ink-2);
+    cursor: pointer; transition: background var(--sx-fast) var(--sx-ease), transform var(--sx-fast) var(--sx-ease);
+}
+.nic-btn svg { width: 1rem; height: 1rem; }
+.nic-btn:hover:not(:disabled) { background: var(--sx-paper-deep); }
+.nic-btn:active:not(:disabled) { transform: scale(0.94); }
+.nic-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.nic-btn--add { border-color: transparent; background: var(--sx-clay-soft); color: var(--sx-clay-deep); }
+.nic-btn--add:hover:not(:disabled) { background: var(--sx-clay-tint); }
+
+/* ---------- Mood and note ----------------------------------------------- */
+.journal-open { margin-bottom: 1rem; }
+.journal-open svg { width: 0.9rem; height: 0.9rem; }
+.journal-extra { margin-bottom: 1rem; padding: 0.9rem; border-radius: var(--sx-r-md); background: var(--sx-paper-deep); }
+.journal-extra .dash-mini-label { display: block; margin-bottom: 0.4rem; }
+.journal-moods { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
+.journal-mood {
+    min-height: 36px; padding: 0.3rem 0.8rem; border-radius: var(--sx-r-pill);
+    border: 1px solid var(--sx-line-strong); background: var(--sx-surface); color: var(--sx-ink-2);
+    font-size: var(--sx-text-xs); font-weight: 600; cursor: pointer;
+    transition: background var(--sx-fast) var(--sx-ease), border-color var(--sx-fast) var(--sx-ease);
+}
+.journal-mood:hover { border-color: var(--sx-clay); }
+.journal-mood.is-selected { background: var(--sx-clay); border-color: var(--sx-clay); color: #fff; }
+
+/* ---------- Journal list ------------------------------------------------- */
+.journal-list { margin: 0; padding: 0; list-style: none; }
+.journal-item { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.85rem 0; border-top: 1px solid var(--sx-line); }
+.journal-item:first-child { border-top: 0; }
+.journal-item__when { flex: none; width: 5.4rem; font-size: var(--sx-text-xs); color: var(--sx-muted); line-height: 1.4; }
+.journal-item__when strong { display: block; font-size: var(--sx-text-sm); font-weight: 600; color: var(--sx-ink); }
+.journal-item__body { flex: 1; min-width: 0; }
+.journal-item__tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.journal-item__note { margin-top: 0.4rem; font-size: var(--sx-text-sm); color: var(--sx-ink-2); line-height: 1.5; }
+.journal-item__edit { flex: none; }
+.journal-insight { margin-bottom: 1rem; padding: 0.8rem 1rem; border-radius: var(--sx-r-md); background: var(--sx-clay-soft); color: var(--sx-clay-deep); font-size: var(--sx-text-sm); font-weight: 500; line-height: 1.5; }
+.journal-moodbars { display: grid; gap: 0.5rem; margin-bottom: 1.1rem; }
+.journal-moodbar { display: grid; grid-template-columns: 5rem 1fr 2rem; align-items: center; gap: 0.6rem; font-size: var(--sx-text-xs); color: var(--sx-ink-2); }
+.journal-moodbar__track { height: 0.5rem; border-radius: var(--sx-r-pill); background: var(--sx-paper-deep); overflow: hidden; }
+.journal-moodbar__fill { height: 100%; border-radius: inherit; background: var(--sx-clay); }
+.journal-moodbar__n { text-align: right; font-weight: 600; }
+
+/* ---------- Week summary ------------------------------------------------- */
+.week-sum__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1rem; }
+.week-sum__headline { margin-top: 0.3rem; font-family: var(--sx-font-serif); font-size: var(--sx-text-xl); line-height: 1.25; color: var(--sx-ink); }
+.week-sum__headline--good { color: var(--sx-sage-deep); }
+.week-sum__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 0.75rem; margin-top: 1.1rem; }
+.week-sum__tile { padding: 0.85rem 1rem; border-radius: var(--sx-r-md); background: var(--sx-paper-deep); min-width: 0; }
+.week-sum__label { font-size: var(--sx-text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sx-muted); }
+.week-sum__value { margin-top: 0.2rem; font-family: var(--sx-font-serif); font-size: var(--sx-text-xl); line-height: 1.15; color: var(--sx-ink); }
+.week-sum__hint { margin-top: 0.2rem; font-size: var(--sx-text-xs); color: var(--sx-muted); }
+
+/* ---------- Share card --------------------------------------------------- */
+.share-preview { display: block; width: 100%; max-width: 320px; height: auto; aspect-ratio: 1; margin: 0 auto; border-radius: var(--sx-r-lg); box-shadow: var(--sx-shadow-md); background: var(--sx-paper-deep); }
+.share-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 1rem 0; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+
+/* ---------- Buddies ------------------------------------------------------ */
+.buddy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 1rem; }
+.buddy-card { display: flex; flex-direction: column; gap: 0.9rem; }
+.buddy-card__top { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.buddy-card__avatar { flex: none; display: flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--sx-grad); color: #fff; font-weight: 700; font-size: 0.9rem; }
+.buddy-card__name { font-weight: 600; color: var(--sx-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buddy-card__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.buddy-card__stats > div { padding: 0.6rem 0.75rem; border-radius: var(--sx-r-sm); background: var(--sx-paper-deep); }
+.buddy-card__stats dt { font-size: var(--sx-text-xs); color: var(--sx-muted); }
+.buddy-card__stats dd { font-family: var(--sx-font-serif); font-size: var(--sx-text-lg); color: var(--sx-ink); }
+.buddy-invite__row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+.buddy-invite__link { flex: 1 1 240px; min-width: 0; }
+
+/* ---------- Appearance switch ------------------------------------------- */
+.theme-seg { display: inline-flex; padding: 0.25rem; border-radius: var(--sx-r-pill); background: var(--sx-paper-deep); }
+.theme-seg__btn { min-height: 38px; padding: 0.35rem 1rem; border-radius: var(--sx-r-pill); color: var(--sx-muted); font-size: var(--sx-text-sm); font-weight: 600; cursor: pointer; }
+.theme-seg__btn[aria-checked="true"] { background: var(--sx-surface); color: var(--sx-clay-deep); box-shadow: var(--sx-shadow-xs); }
+
+/* ---------- Share button on the achievements panel ---------------------- */
+.ach-section-head__titles { flex: 1; }
+.ach-share { flex: none; }

@@ -14,6 +14,7 @@ import trackingRoutes from './routes/tracking.js';
 import accountRoutes from './routes/account.js';
 import { admin, superAdmin } from './routes/admin.js';
 import notificationRoutes from './routes/notifications.js';
+import extrasRoutes from './routes/extras.js';
 import { ensureSchema, schema } from './migrate.js';
 import { startScheduler, tick } from './services/scheduler.js';
 import { pushReady } from './services/push.js';
@@ -85,6 +86,7 @@ api.use('/super', superAdmin);
 api.use(trackingRoutes);
 api.use(accountRoutes);
 api.use(notificationRoutes);
+api.use(extrasRoutes);
 api.use((req, res) => res.status(404).json({ message: 'Not found.' }));
 
 app.use('/api', api);

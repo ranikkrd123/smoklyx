@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { isDark } from '../lib/theme.js';
 import {
     Chart, LineController, BarController, DoughnutController, LineElement, PointElement, BarElement, ArcElement,
     CategoryScale, LinearScale, Filler, Tooltip, Legend,
@@ -6,9 +7,12 @@ import {
 
 Chart.register(LineController, BarController, DoughnutController, LineElement, PointElement, BarElement, ArcElement, CategoryScale, LinearScale, Filler, Tooltip, Legend);
 
-// Charts share the page's type and ink colours.
-Chart.defaults.color = '#6B6B8D';
-Chart.defaults.borderColor = 'rgba(27, 27, 58, 0.08)';
+// Charts share the page's type and ink colours. The colours are set again for the theme when a chart is made.
+function applyThemeColours() {
+    const dark = isDark();
+    Chart.defaults.color = dark ? '#9C9CBC' : '#6B6B8D';
+    Chart.defaults.borderColor = dark ? 'rgba(223, 223, 242, 0.10)' : 'rgba(27, 27, 58, 0.08)';
+}
 Chart.defaults.font.family = 'Inter, ui-sans-serif, system-ui, sans-serif';
 Chart.defaults.font.size = 12;
 
@@ -28,6 +32,7 @@ export default function ChartCanvas({ id, type, labels, data, dataset = {}, opti
     const chart = useRef(null);
 
     useEffect(() => {
+        applyThemeColours();
         chart.current = new Chart(canvas.current, {
             type,
             data: { labels: [...labels], datasets: [{ ...dataset, data: [...data] }] },

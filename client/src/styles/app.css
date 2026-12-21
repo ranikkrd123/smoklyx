@@ -5,6 +5,7 @@
  *   1. Tailwind base (preflight)
  *   2. design-system  — tokens, base elements, sx-* primitives
  *   3. glass / shell  — shared components and app chrome
+ *      dark           — the dark theme's few fixed-colour overrides
  *   4. Tailwind components + utilities (so a utility in markup always wins)
  *
  * Page-specific sheets (dashboard, landing, auth, profile) are imported by
@@ -15,6 +16,7 @@
 @import './design-system.css';
 @import './glass.css';
 @import './shell.css';
+@import './dark.css';
 
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';

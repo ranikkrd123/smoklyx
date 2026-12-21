@@ -11,6 +11,7 @@ import { Login, Register, ForgotPassword, ResetPassword } from './pages/Auth.jsx
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const History = lazy(() => import('./pages/History.jsx'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard.jsx'));
+const Buddies = lazy(() => import('./pages/Buddies.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
 const Notifications = lazy(() => import('./pages/Notifications.jsx'));
 const NotificationSettings = lazy(() => import('./pages/NotificationSettings.jsx'));
@@ -29,6 +30,15 @@ const Loading = () => <p className="text-on-glass-muted" role="status" aria-live
 function Protected({ allow }) {
     const { user, signedOut } = useAuth();
     const location = useLocation();
+    // A buddy invite opened while signed out is kept for after sign-in.
+    if (!user && location.pathname === '/buddies') {
+        const code = new URLSearchParams(location.search).get('code');
+        try {
+            if (code) sessionStorage.setItem('smoklyx-buddy-code', code);
+        } catch {
+            /* storage is unavailable */
+        }
+    }
     if (!user) return signedOut ? <Navigate to="/" replace /> : <Navigate to="/login" replace state={{ from: location.pathname }} />;
     if (allow && !allow(user)) return <Navigate to="/dashboard" replace />;
     return <Outlet />;
@@ -89,6 +99,7 @@ export default function App() {
                         <Route path="/dashboard" element={<Dashboard />} />
                         <Route path="/history" element={<History />} />
                         <Route path="/leaderboard" element={<Leaderboard />} />
+                        <Route path="/buddies" element={<Buddies />} />
                         <Route path="/profile" element={<Profile />} />
                         <Route path="/notifications" element={<Notifications />} />
                         <Route path="/notifications/settings" element={<NotificationSettings />} />

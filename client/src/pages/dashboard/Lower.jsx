@@ -3,8 +3,12 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import Icon from '../../components/Icon.jsx';
 import ChartCanvas from '../../components/ChartCanvas.jsx';
+import ShareCard, { dashboardShareCards } from '../../components/ShareCard.jsx';
+import { useAuth } from '../../lib/auth.jsx';
+import { isDark } from '../../lib/theme.js';
 import { prefersReducedMotion } from '../../lib/hooks.js';
-import { useDash, useSynced, Fill, CardHead, rupees, rupeesGrouped } from './shared.jsx';
+import { useDash, useSynced, useNow, Fill, CardHead, rupees, rupeesGrouped } from './shared.jsx';
+import '../../styles/extras.css';
 
 const GOALS = [['headphones', '🎧 Headphones'], ['phone', '📱 Phone'], ['bike', '🏍️ Bike'], ['trip', '✈️ Trip']];
 const TRIGGER_COLOURS = ['#5046E5', '#0F8463', '#D99A3E', '#55557A', '#A5A8FA'];
@@ -115,6 +119,93 @@ function ReductionCard() {
     );
 }
 
+/** '12 min', '3h 20m', '5 days', '4 months' */
+function shortSpan(minutes) {
+    const m = Math.max(1, Math.ceil(minutes));
+    if (m < 60) return `${m} min`;
+    if (m < 48 * 60) return `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}`;
+    const days = Math.ceil(m / 1440);
+    if (days < 60) return `${days} days`;
+    return `${Math.round(days / 30)} months`;
+}
+
+/** What the body gets back, counted live from the last cigarette. */
+function RecoveryCard() {
+    const { d } = useDash();
+    const [all, setAll] = useState(false);
+    const now = useNow(true, 30000);
+    const steps = d.recovery?.steps || [];
+    const last = d.gap_tracker?.last_smoked_at || d.recovery?.last_smoke_at;
+    const since = last ? Math.max(0, (now - new Date(last).getTime()) / 60000) : null;
+
+    const nextIndex = since === null ? 0 : steps.findIndex((s) => since < s.minutes);
+    const reached = nextIndex === -1 ? steps.length : nextIndex;
+    const next = steps[reached] || null;
+    const from = reached > 0 ? steps[reached - 1].minutes : 0;
+    const pct = since === null ? 0 : next ? ((since - from) / (next.minutes - from)) * 100 : 100;
+    // By default: the step just reached and the three ahead of it.
+    const first = Math.max(0, Math.min(reached - 1, steps.length - 4));
+    const shown = all ? steps : steps.slice(first, first + 4);
+
+    let lead = 'Log your first cigarette and this timeline starts counting.';
+    if (since !== null) lead = next ? `${shortSpan(since)} since your last cigarette. Next step in ${shortSpan(next.minutes - since)}.` : `${shortSpan(since)} since your last cigarette. Every step on this list is behind you.`;
+
+    return (
+        <div className="premium-glass-card dash-card js-reveal" id="recovery-card">
+            <CardHead><h3 className="dash-card__title"><Icon name="heart-pulse" />Health recovery</h3></CardHead>
+            <p className="dash-card__lead dash-card__lead--sage" id="el-recovery-body">{lead}</p>
+            <div className="premium-progress-track mt-3" role="progressbar" aria-label="Progress to the next recovery step" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
+                <Fill id="el-recovery-bar" pct={pct} />
+            </div>
+            <ol className="premium-recovery-timeline rec-timeline">
+                {shown.map((step) => {
+                    const done = since !== null && since >= step.minutes;
+                    const isNext = step === next && since !== null;
+                    return (
+                        <li className={`premium-recovery-step rec-step${done ? ' rec-step--done' : ''}${isNext ? ' rec-step--next' : ''}`} key={step.minutes}>
+                            <span className="premium-recovery-dot" aria-hidden="true">{done ? <Icon name="check" /> : null}</span>
+                            <div>
+                                <strong>{step.when}</strong>
+                                <span>{step.label}</span>
+                            </div>
+                            <span className="rec-step__state sx-num">{done ? 'Reached' : since === null ? '' : `in ${shortSpan(step.minutes - since)}`}</span>
+                        </li>
+                    );
+                })}
+            </ol>
+            {steps.length > 4 ? (
+                <button type="button" className="sx-link-btn rec-toggle" aria-expanded={all} onClick={() => setAll((v) => !v)}>{all ? 'Show less' : 'Show the whole timeline'}</button>
+            ) : null}
+            <p className="dash-card__note">Typical timings from stop-smoking guidance. Each cigarette starts the clock again, and every body is different.</p>
+        </div>
+    );
+}
+
+/** Vapes and nicotine replacement, kept beside the cigarette count and never added to it. */
+function NicotineCard() {
+    const { d, send } = useDash();
+    const n = d.nicotine;
+    if (!n?.available) return null;
+    return (
+        <div className="premium-glass-card dash-card js-reveal" id="nicotine-card">
+            <CardHead aside={<span className="sx-pill sx-num">{n.week_total} this week</span>}>
+                <h3 className="dash-card__title"><Icon name="droplets" />Other nicotine</h3>
+            </CardHead>
+            <p className="dash-card__sub">Vapes, gum, patches and the rest. These do not count towards your cigarette limit.</p>
+            <ul className="nic-list">
+                {n.kinds.map((k) => (
+                    <li className="nic-row" key={k.key}>
+                        <span className="nic-row__name">{k.label}</span>
+                        <span className="nic-row__count sx-num" aria-label={`${k.today} today`}>{k.today}</span>
+                        <button type="button" className="nic-btn" aria-label={`Remove one ${k.label}`} disabled={!k.today} onClick={() => send('delete', `/api/nicotine/${k.key}`)}><Icon name="minus" /></button>
+                        <button type="button" className="nic-btn nic-btn--add" aria-label={`Log one ${k.label}`} onClick={() => send('post', '/api/nicotine', { kind: k.key })}><Icon name="plus" /></button>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+}
+
 /** 5. Health and money. */
 export function HealthMoney() {
     const { d, page } = useDash();
@@ -139,23 +230,8 @@ export function HealthMoney() {
                         </dl>
                     </div>
 
-                    <div className="premium-glass-card dash-card js-reveal">
-                        <CardHead><h3 className="dash-card__title"><Icon name="heart-pulse" />Health recovery</h3></CardHead>
-                        <ol className="premium-recovery-timeline">
-                            {[['20 min', 'Circulation begins to normalize'], ['24 hours', 'Carbon monoxide clears'], ['1 year', 'Major cardiovascular risk drops']].map(([when, what]) => (
-                                <li className="premium-recovery-step" key={when}>
-                                    <span className="premium-recovery-dot" aria-hidden="true" />
-                                    <div><strong>{when}</strong><span>{what}</span></div>
-                                </li>
-                            ))}
-                        </ol>
-                        <p className="dash-card__lead dash-card__lead--sage" id="el-recovery-body">{d.recovery?.body_line}</p>
-                        <p className="dash-card__note" id="el-recovery-milestone">{d.recovery?.milestone}</p>
-                        {d.recovery?.next_label ? <p className="dash-card__note">Next: {d.recovery.next_label}</p> : null}
-                        <div className="premium-progress-track mt-3">
-                            <Fill id="el-recovery-bar" pct={d.recovery?.progress_pct} />
-                        </div>
-                    </div>
+                    <RecoveryCard />
+                    <NicotineCard />
 
                     <div className="premium-glass-card dash-card js-reveal" id="ai-insights-card">
                         <CardHead><h3 className="dash-card__title"><Icon name="lightbulb" />AI coach insights</h3></CardHead>
@@ -188,7 +264,7 @@ export function HealthMoney() {
                                 type="doughnut"
                                 labels={triggers.items.map((x) => x.label)}
                                 data={triggers.items.map((x) => x.count)}
-                                dataset={{ backgroundColor: TRIGGER_COLOURS, borderColor: '#FFFFFF', borderWidth: 2 }}
+                                dataset={{ backgroundColor: TRIGGER_COLOURS, borderColor: isDark() ? '#1A1A36' : '#FFFFFF', borderWidth: 2 }}
                                 options={doughnutOptions}
                             />
                         </div>
@@ -202,6 +278,8 @@ export function HealthMoney() {
 /** 6. Achievements. */
 export function Achievements() {
     const { d } = useDash();
+    const { user } = useAuth();
+    const [sharing, setSharing] = useState(false);
     const grid = d.achievement_grid || [];
     const wrap = useRef(null);
     const unlockedKey = grid.filter((b) => b.unlocked).map((b) => b.id).join(',');
@@ -223,6 +301,7 @@ export function Achievements() {
                     <h2 className="dash-section__title">Achievements</h2>
                     <p className="dash-section__sub">Unlock badges as you improve your habits</p>
                 </div>
+                <button type="button" id="btn-share-milestone" className="sx-btn sx-btn--ghost sx-btn--sm ach-share" onClick={() => setSharing(true)}><Icon name="share" className="w-4 h-4" />Share</button>
             </header>
 
             <div className="ach-badges-grid" id="el-badges-list" ref={wrap}>
@@ -249,6 +328,7 @@ export function Achievements() {
             <div className="ach-motivation-card">
                 <p className="ach-motivation-text" id="el-achievement-motivation">{d.achievement_motivation || ''}</p>
             </div>
+            <ShareCard open={sharing} onClose={() => setSharing(false)} cards={sharing ? dashboardShareCards(d, user) : []} />
         </section>
     );
 }
@@ -302,10 +382,13 @@ export function LeaderStrip() {
     return (
         <div className="dash-section dash-leader js-reveal">
             <div>
-                <h2 className="dash-card__title"><Icon name="users" />Leaderboard</h2>
-                <p className="dash-card__sub">See who is improving and staying under limit.</p>
+                <h2 className="dash-card__title"><Icon name="users" />Buddies and leaderboard</h2>
+                <p className="dash-card__sub">Cut down with a friend, or see who is improving this week.</p>
             </div>
-            <Link to="/leaderboard" className="sx-btn sx-btn--ink">Open leaderboard</Link>
+            <div className="sx-cluster">
+                <Link to="/buddies" className="sx-btn sx-btn--ghost"><Icon name="user-plus" className="w-4 h-4" />Buddies</Link>
+                <Link to="/leaderboard" className="sx-btn sx-btn--ink">Open leaderboard</Link>
+            </div>
         </div>
     );
 }

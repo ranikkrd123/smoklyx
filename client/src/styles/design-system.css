@@ -8,6 +8,14 @@
 
 /* ---------- 1. Tokens ---------------------------------------------------- */
 :root {
+    /* Tailwind's colour scales as "R G B" (see tailwind.config.js). */
+    --c-clay-50: 241 242 255; --c-clay-100: 227 229 254; --c-clay-200: 201 204 253; --c-clay-300: 165 168 250; --c-clay-400: 124 123 245; --c-clay-500: 80 70 229; --c-clay-600: 67 56 202; --c-clay-700: 55 48 163; --c-clay-800: 49 46 129; --c-clay-900: 39 36 99; --c-clay-950: 23 21 59;
+    --c-ink-50: 247 247 253; --c-ink-100: 238 238 250; --c-ink-200: 223 223 242; --c-ink-300: 198 198 224; --c-ink-400: 156 156 188; --c-ink-500: 107 107 141; --c-ink-600: 85 85 122; --c-ink-700: 63 63 99; --c-ink-800: 43 43 77; --c-ink-900: 27 27 58; --c-ink-950: 16 16 38;
+    --c-sage-50: 236 250 244; --c-sage-100: 213 243 230; --c-sage-200: 171 230 207; --c-sage-300: 119 211 177; --c-sage-400: 52 178 138; --c-sage-500: 15 132 99; --c-sage-600: 11 107 80; --c-sage-700: 10 86 66; --c-sage-800: 9 68 53; --c-sage-900: 7 56 44; --c-sage-950: 3 31 24;
+    --c-amber-50: 253 246 233; --c-amber-100: 248 234 210; --c-amber-200: 241 212 163; --c-amber-300: 232 187 112; --c-amber-400: 224 168 82; --c-amber-500: 217 154 62; --c-amber-600: 185 124 42; --c-amber-700: 138 94 28; --c-amber-800: 110 74 25; --c-amber-900: 87 59 23; --c-amber-950: 47 31 11;
+    --c-ember-50: 251 240 238; --c-ember-100: 245 222 219; --c-ember-200: 235 189 184; --c-ember-300: 221 149 142; --c-ember-400: 204 106 97; --c-ember-500: 184 71 61; --c-ember-600: 155 56 47; --c-ember-700: 124 45 38; --c-ember-800: 99 38 33; --c-ember-900: 79 32 28; --c-ember-950: 43 15 13;
+
+    color-scheme: light;
     /* Palette: taken from the logo — a blue-to-violet gradient on a pale lavender
        page. The "clay" names are historical: they now hold the indigo accent. */
     --sx-paper:        #F7F7FD;
@@ -119,6 +127,55 @@ html.light {
     --text-primary:  var(--sx-ink);
     --text-muted:    var(--sx-muted);
     --nav-glass:     rgba(247, 247, 253, 0.86);
+}
+
+/* ---------- 1b. Dark theme ---------------------------------------------- */
+/* Set by src/lib/theme.js. Only tokens change here; components read them. */
+html.dark {
+    --c-clay-50: 23 21 59; --c-clay-100: 39 36 99; --c-clay-200: 49 46 129; --c-clay-300: 55 48 163; --c-clay-400: 67 56 202; --c-clay-500: 80 70 229; --c-clay-600: 124 123 245; --c-clay-700: 165 168 250; --c-clay-800: 201 204 253; --c-clay-900: 227 229 254; --c-clay-950: 241 242 255;
+    --c-ink-50: 15 15 34; --c-ink-100: 23 23 47; --c-ink-200: 37 37 74; --c-ink-300: 56 56 98; --c-ink-400: 107 107 141; --c-ink-500: 156 156 188; --c-ink-600: 180 180 210; --c-ink-700: 198 198 224; --c-ink-800: 223 223 242; --c-ink-900: 237 237 250; --c-ink-950: 247 247 253;
+    --c-sage-50: 3 31 24; --c-sage-100: 7 56 44; --c-sage-200: 9 68 53; --c-sage-300: 10 86 66; --c-sage-400: 11 107 80; --c-sage-500: 15 132 99; --c-sage-600: 52 178 138; --c-sage-700: 119 211 177; --c-sage-800: 171 230 207; --c-sage-900: 213 243 230; --c-sage-950: 236 250 244;
+    --c-amber-50: 47 31 11; --c-amber-100: 87 59 23; --c-amber-200: 110 74 25; --c-amber-300: 138 94 28; --c-amber-400: 185 124 42; --c-amber-500: 217 154 62; --c-amber-600: 224 168 82; --c-amber-700: 232 187 112; --c-amber-800: 241 212 163; --c-amber-900: 248 234 210; --c-amber-950: 253 246 233;
+    --c-ember-50: 43 15 13; --c-ember-100: 79 32 28; --c-ember-200: 99 38 33; --c-ember-300: 124 45 38; --c-ember-400: 155 56 47; --c-ember-500: 184 71 61; --c-ember-600: 204 106 97; --c-ember-700: 221 149 142; --c-ember-800: 235 189 184; --c-ember-900: 245 222 219; --c-ember-950: 251 240 238;
+
+    color-scheme: dark;
+
+    --sx-paper:        #0F0F22;
+    --sx-paper-deep:   #17172F;
+    --sx-surface:      #1A1A36;
+    --sx-surface-2:    #20203F;
+    --sx-line:         rgba(223, 223, 242, 0.10);
+    --sx-line-strong:  rgba(223, 223, 242, 0.20);
+
+    --sx-ink:          #EDEDFA;
+    --sx-ink-2:        #C6C6E0;
+    --sx-muted:        #9C9CBC;
+    --sx-muted-2:      #6B6B8D;
+
+    --sx-clay:         #7C7BF5;
+    --sx-clay-deep:    #B9BBFC;
+    --sx-clay-soft:    #272463;
+    --sx-clay-tint:    rgba(124, 123, 245, 0.22);
+
+    --sx-sage:         #34B28A;
+    --sx-sage-deep:    #77D3B1;
+    --sx-sage-soft:    #0A3A2E;
+    --sx-sage-tint:    rgba(52, 178, 138, 0.20);
+
+    --sx-amber:        #E0A852;
+    --sx-amber-soft:   #3D2C10;
+    --sx-amber-tint:   rgba(224, 168, 82, 0.20);
+
+    --sx-danger:       #E0746B;
+    --sx-danger-soft:  #40161A;
+
+    --sx-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.30);
+    --sx-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32), 0 1px 2px rgba(0, 0, 0, 0.24);
+    --sx-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.40), 0 2px 6px rgba(0, 0, 0, 0.28);
+    --sx-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.50), 0 4px 12px rgba(0, 0, 0, 0.30);
+    --sx-shadow-accent: 0 10px 28px rgba(80, 70, 229, 0.40);
+
+    --nav-glass:     rgba(15, 15, 34, 0.86);
 }
 
 /* ---------- 2. Base ------------------------------------------------------ */

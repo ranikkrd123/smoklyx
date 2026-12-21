@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import gsap from 'gsap';
 import Modal from '../components/Modal.jsx';
+import Icon from '../components/Icon.jsx';
 import { useAlert } from '../components/Alert.jsx';
 import { api } from '../lib/api.js';
 import { useAuth, DASH_CACHE_KEY } from '../lib/auth.jsx';
@@ -15,18 +16,47 @@ import HabitControl from './dashboard/HabitControl.jsx';
 import NextGen, { MindReset, DelaySuccessModal, DelayFailModal, DelayInterruptModal } from './dashboard/NextGen.jsx';
 import { HealthMoney, Achievements, Calendar, LeaderStrip } from './dashboard/Lower.jsx';
 import '../styles/dashboard-premium.css';
+import '../styles/extras.css';
 
 const TRIGGERS = [['stress', 'Stress'], ['boredom', 'Boredom'], ['after_food', 'After food'], ['social', 'Social'], ['habit', 'Habit']];
 const LOCK_FIELDS = ['panic_locked_until', 'focus_locked_until', 'delay_locked_until'];
 
+const MOODS = [['calm', 'Calm'], ['stressed', 'Stressed'], ['anxious', 'Anxious'], ['bored', 'Bored'], ['tired', 'Tired'], ['happy', 'Happy'], ['sad', 'Sad'], ['angry', 'Angry']];
+
+/** Picking a trigger logs the cigarette. The mood and note above it are optional and go along with it. */
 function TriggerModal({ open, onClose, onPick }) {
+    const [more, setMore] = useState(false);
+    const [mood, setMood] = useState(null);
+    const [note, setNote] = useState('');
+    useEffect(() => {
+        if (!open) return;
+        setMore(false);
+        setMood(null);
+        setNote('');
+    }, [open]);
+
     return (
         <Modal open={open} onClose={onClose} id="trigger-modal" labelledBy="trigger-modal-title">
             <div className="modal-glass max-w-md w-full p-6">
                 <p className="text-on-glass font-semibold mb-4" id="trigger-modal-title">What triggered this cigarette?</p>
+                {more ? (
+                    <div className="journal-extra">
+                        <p className="dash-mini-label" id="trigger-mood-label">How are you feeling? (optional)</p>
+                        <div className="journal-moods" role="group" aria-labelledby="trigger-mood-label">
+                            {MOODS.map(([key, label]) => (
+                                <button type="button" key={key} className={`journal-mood${mood === key ? ' is-selected' : ''}`} aria-pressed={mood === key} onClick={() => setMood(mood === key ? null : key)}>{label}</button>
+                            ))}
+                        </div>
+                        <label className="dash-mini-label" htmlFor="trigger-note">Note (optional)</label>
+                        <textarea id="trigger-note" rows={2} maxLength={280} className="sx-input sx-input--sm w-full" placeholder="What was going on?" value={note} onChange={(e) => setNote(e.target.value)} />
+                        <p className="dash-card__note">Now pick the trigger to save it.</p>
+                    </div>
+                ) : (
+                    <button type="button" id="trigger-add-note" className="sx-link-btn journal-open" onClick={() => setMore(true)}><Icon name="pen-line" />Add a mood or note</button>
+                )}
                 <div className="grid grid-cols-2 gap-3 max-w-md mx-auto">
                     {TRIGGERS.map(([key, label]) => (
-                        <button type="button" key={key} className={`trigger-pick text-sm text-on-glass${key === 'habit' ? ' col-span-2' : ''}`} onClick={() => onPick(key)}>{label}</button>
+                        <button type="button" key={key} className={`trigger-pick text-sm text-on-glass${key === 'habit' ? ' col-span-2' : ''}`} onClick={() => onPick(key, { mood, note: note.trim() || null })}>{label}</button>
                     ))}
                 </div>
                 <button type="button" id="trigger-cancel" className="mt-4 w-full text-sm text-on-glass-muted hover:text-on-glass" onClick={onClose}>Cancel</button>
@@ -237,10 +267,13 @@ export default function Dashboard() {
         [alert],
     );
 
-    const logCigarette = async (trigger) => {
+    const logCigarette = async (trigger, extra = {}) => {
         setTriggerOpen(false);
         try {
-            const data = await postOrQueue('/api/cigarettes', { trigger_type: trigger });
+            const body = { trigger_type: trigger };
+            if (extra.mood) body.mood = extra.mood;
+            if (extra.note) body.note = extra.note;
+            const data = await postOrQueue('/api/cigarettes', body);
             if (data?.__queued) {
                 // Counted here straight away; the server's numbers replace this once it has synced.
                 setD((prev) => {

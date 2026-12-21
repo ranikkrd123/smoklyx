@@ -67,6 +67,7 @@ export function TopBar() {
                             <NavLink to="/dashboard" {...navLinkProps}>Dashboard</NavLink>
                             <NavLink to="/history" {...navLinkProps}>Analytics</NavLink>
                             <NavLink to="/leaderboard" {...navLinkProps}>Leaderboard</NavLink>
+                            <NavLink to="/buddies" {...navLinkProps}>Buddies</NavLink>
                             {isAdmin(user) ? (
                                 <Link to="/admin/users" className="sx-navlink" aria-current={pathname.startsWith('/admin') ? 'page' : undefined}>Admin</Link>
                             ) : null}
@@ -140,6 +141,7 @@ export function Footer() {
                             <Link to="/dashboard">Dashboard</Link>
                             <Link to="/history">Analytics</Link>
                             <Link to="/leaderboard">Leaderboard</Link>
+                            <Link to="/buddies">Buddies</Link>
                             <Link to="/notifications">Notifications</Link>
                             <Link to="/profile">Profile</Link>
                         </>
