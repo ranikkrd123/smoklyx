@@ -2,7 +2,7 @@
 // and every message carries a link that stops them without signing in.
 import crypto from 'node:crypto';
 import { config } from '../config.js';
-import { one, update } from '../db.js';
+import { pool, one, update } from '../db.js';
 import { sqlDateTime } from '../time.js';
 import { schema } from '../migrate.js';
 import { sendMail, mailReady, emailHtml, emailLink } from '../mail.js';
@@ -86,8 +86,26 @@ export async function sendTestEmail(user) {
     return sendMail({ to: user.email, subject: title, text: `${message}\n\n${url}\n\n--\n${foot.text}`, html: emailHtml({ title, message, button: 'Notification settings', url, footer: foot.html }), headers: foot.headers });
 }
 
-/** A short hello when an account is made. Never gets in the way of signing up. */
-export function sendWelcomeEmail(user) {
+/**
+ * Welcome each person once: when the account is made, or, for an account that is older than
+ * this e-mail, the next time they sign in or open the app. The database marks it as sent
+ * before it goes out, so two requests at the same moment cannot send it twice.
+ * Never gets in the way of signing in.
+ */
+export async function welcomeOnce(user) {
+    try {
+        if (!mailReady() || !schema.welcome || !user?.email || user.welcome_sent_at || Number(user.is_disabled)) return false;
+        const [res] = await pool.query('UPDATE users SET welcome_sent_at = ? WHERE id = ? AND welcome_sent_at IS NULL', [sqlDateTime(), user.id]);
+        if (!res.affectedRows) return false;
+        sendWelcomeEmail(user);
+        return true;
+    } catch (err) {
+        console.error('Welcome e-mail was not sent:', err.code || err.message);
+        return false;
+    }
+}
+
+function sendWelcomeEmail(user) {
     if (!mailReady() || !user?.email) return;
     const title = `Welcome to ${config.appName}, ${firstName(user.name)}`;
     const message = `Your account is ready.\n\nStart by logging today\u2019s cigarettes honestly. You do not have to quit today; you only have to notice. The app will show you where you stand and help you stretch the gaps at your own pace.\n\n${config.appName} is a tracking tool, not medical advice. If you want help quitting, talk to a doctor.`;
