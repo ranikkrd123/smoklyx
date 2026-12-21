@@ -1,80 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
+import { useEffect, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import Modal from '../../components/Modal.jsx';
 import { api } from '../../lib/api.js';
-import { prefersReducedMotion } from '../../lib/hooks.js';
 import { useDash, Fill, CardHead } from './shared.jsx';
+import GoalsCard from './Goals.jsx';
 import '../../styles/habit-control.css';
-
-const GAUGE_LEN = 151;
-const BREATH_CYCLE = [
-    { name: 'Inhale', sec: 4, hint: 'Breathe in slowly', scale: 1.25, ease: 'power2.out' },
-    { name: 'Hold', sec: 4, hint: 'Hold gently', scale: 1.25, ease: 'power2.out' },
-    { name: 'Exhale', sec: 6, hint: 'Let it go', scale: 0.92, ease: 'power2.in' },
-];
-const CRAVING_MESSAGES = ['This urge will pass. Stay strong 💪', 'Delay it. You’re in control.'];
-
-/** A one-minute guided breathing session: in for 4, hold for 4, out for 6. */
-function CravingModal({ open, onClose }) {
-    const circle = useRef(null);
-    const [view, setView] = useState({ left: 60, phase: 0, msg: 0, done: false });
-
-    useEffect(() => {
-        if (!open) return undefined;
-        let left = 60;
-        let phase = 0;
-        let phaseLeft = BREATH_CYCLE[0].sec;
-        let msg = 0;
-        let tween = null;
-        const animate = () => {
-            const step = BREATH_CYCLE[phase];
-            if (circle.current && !prefersReducedMotion()) tween = gsap.to(circle.current, { scale: step.scale, duration: step.sec, ease: step.ease });
-        };
-        if (circle.current) gsap.set(circle.current, { scale: 1 });
-        setView({ left, phase, msg, done: false });
-        animate();
-        const timer = setInterval(() => {
-            left -= 1;
-            phaseLeft -= 1;
-            if (phaseLeft <= 0) {
-                phase = (phase + 1) % BREATH_CYCLE.length;
-                phaseLeft = BREATH_CYCLE[phase].sec;
-                msg += 1;
-                if (left > 0) animate();
-            }
-            if (left <= 0) {
-                clearInterval(timer);
-                tween?.kill();
-                if (circle.current) gsap.to(circle.current, { scale: 1, duration: 0.5 });
-                setView({ left: 0, phase, msg, done: true });
-                return;
-            }
-            setView({ left, phase, msg, done: false });
-        }, 1000);
-        return () => {
-            clearInterval(timer);
-            tween?.kill();
-        };
-    }, [open]);
-
-    const step = BREATH_CYCLE[view.phase];
-    const shown = Math.max(0, view.left);
-    return (
-        <Modal open={open} onClose={onClose} overlayClass="z-[75] p-4 bg-black/50" id="craving-modal" labelledBy="craving-phase-label">
-            <div className="modal-glass max-w-md w-full p-6 text-center">
-                <p className="text-on-glass font-semibold text-lg mb-1" id="craving-phase-label" aria-live="polite">{view.done ? 'Done' : step.name}</p>
-                <p className="text-on-glass-muted text-sm mb-4 min-h-[2.5rem]" id="craving-motivate">{CRAVING_MESSAGES[view.msg % CRAVING_MESSAGES.length]}</p>
-                <div className="flex justify-center mb-4">
-                    <div id="craving-breath-circle" className="craving-breath-circle" ref={circle} />
-                </div>
-                <p className="text-3xl font-mono text-on-glass mb-2" id="craving-session-timer">{Math.floor(shown / 60)}:{String(shown % 60).padStart(2, '0')}</p>
-                <p className="text-xs text-on-glass-muted mb-4" id="craving-phase-hint">{view.done ? 'Nice work — the wave passed.' : step.hint}</p>
-                <button type="button" id="craving-close" className="btn-gradient" onClick={onClose}>Close</button>
-            </div>
-        </Modal>
-    );
-}
 
 const FEELINGS = [['good', 'Good'], ['okay', 'Okay'], ['low', 'Low'], ['stressed', 'Stressed']];
 
@@ -177,13 +107,11 @@ function CoachChat() {
     );
 }
 
-/** 3. Control score, quick tools and challenges. */
+/** 3. Control score, goals and the tools for right now. */
 export default function HabitControl() {
-    const { d, send, apply, alert } = useDash();
+    const { d, send, apply, alert, openSos } = useDash();
     const h = d.habit || {};
-    const risk = h.health_risk || { level: 'low', label: 'Low', pct: 0 };
     const score = Number(h.control_score) || 0;
-    const [craving, setCraving] = useState(false);
     const [reflecting, setReflecting] = useState(false);
 
     const startFocus = () => {
@@ -203,12 +131,10 @@ export default function HabitControl() {
         }
     };
 
-    const microText = h.micro_goal?.text || '';
-
     return (
         <>
             <div id="habit-control-root" className="habit-control-root">
-                <div className="habit-grid">
+                <div className="habit-grid habit-grid--two">
                     <div className="premium-glass-card habit-glass-card dash-card js-reveal">
                         <CardHead aside={<span className="habit-score-value sx-num" id="habit-score-label">{score}/{h.control_score_max || 100}</span>}>
                             <h3 className="dash-card__title"><Icon name="gauge" />Control score</h3>
@@ -217,79 +143,8 @@ export default function HabitControl() {
                             <Fill id="habit-score-fill" pct={score} tone={h.control_score_bar_class || 'safe'} />
                         </div>
                         <p className="dash-card__note" id="habit-score-hint">Based on limit, gaps, and yesterday’s score.</p>
-                    </div>
-
-                    <div className="premium-glass-card habit-glass-card dash-card js-reveal">
-                        <CardHead><h3 className="dash-card__title"><Icon name="activity" />Health risk meter</h3></CardHead>
-                        <div className="habit-gauge-wrap" aria-hidden="true">
-                            <svg className="habit-gauge-svg" viewBox="0 0 120 72">
-                                <path className="habit-gauge-bg" d="M 12 60 A 48 48 0 0 1 108 60" fill="none" strokeWidth="8" strokeLinecap="round" />
-                                <path id="habit-gauge-arc" className={`habit-gauge-arc habit-gauge-arc--${risk.level || 'low'}`} d="M 12 60 A 48 48 0 0 1 108 60" fill="none" strokeWidth="8" strokeLinecap="round" strokeDasharray={GAUGE_LEN} strokeDashoffset={GAUGE_LEN - (Math.min(100, risk.pct || 0) / 100) * GAUGE_LEN} />
-                            </svg>
-                            <div className="habit-gauge-label" id="habit-risk-label">{risk.label}</div>
-                        </div>
-                        <p className="sx-visually-hidden">Health risk: {risk.label}</p>
-                        <p className="dash-card__note text-center">From today vs limit and weekly trend</p>
-                    </div>
-
-                    <div className="premium-glass-card habit-glass-card dash-card js-reveal">
-                        <CardHead><h3 className="dash-card__title"><Icon name="target" />Micro goal</h3></CardHead>
-                        <p className="dash-card__lead" id="habit-micro-text">{microText}</p>
-                        <button type="button" id="habit-btn-adopt-goal" className="sx-link-btn mt-3" onClick={() => microText.trim() && send('post', '/api/habit/goal', { goal: microText.trim() })}>Add to my goals</button>
-                        <ul className="habit-goals" id="habit-goals-list">
-                            {(h.goals_active || []).map((g) => (
-                                <li key={g.id}>
-                                    <span>{g.goal}</span>
-                                    <button type="button" className="habit-goal-done" onClick={() => send('post', `/api/habit/goal/${g.id}/complete`)}>Done</button>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </div>
-
-                <div className="premium-glass-card habit-glass-card dash-card js-reveal">
-                    <CardHead><h3 className="dash-card__title"><Icon name="life-buoy" />Tools for right now</h3></CardHead>
-                    <div className="habit-actions mt-4">
-                        <button type="button" id="habit-btn-craving" className="habit-action-btn habit-action-btn--primary" onClick={() => setCraving(true)}><Icon name="heart-pulse" /> I’m craving</button>
-                        <button type="button" id="habit-btn-breathe" className="habit-action-btn" onClick={() => setCraving(true)}><Icon name="wind" /> Breathing</button>
-                        <button type="button" id="habit-btn-focus" className="habit-action-btn" onClick={startFocus}><Icon name="moon" /> Focus mode</button>
-                        <button type="button" id="habit-btn-freeze" className="habit-action-btn" disabled={!h.streak_freeze_eligible} onClick={spendFreeze}>
-                            <Icon name="snowflake" /> Use freeze <span id="habit-freeze-balance" className="sx-num">({h.streak_freezes_balance ?? 0})</span>
-                        </button>
-                        <button type="button" id="habit-btn-reflection" className="habit-action-btn" onClick={() => setReflecting(true)}><Icon name="pen-line" /> Daily reflection</button>
-                    </div>
-                    <CoachChat />
-                </div>
-
-                <div className="habit-grid habit-grid--two">
-                    <div className="premium-glass-card habit-glass-card dash-card js-reveal">
-                        <CardHead><h3 className="dash-card__title"><Icon name="flag" />Challenges</h3></CardHead>
-                        <div className="mt-4" id="habit-challenges-list">
-                            {(h.challenges || []).map((ch) => (
-                                <div className="habit-challenge-row" key={ch.key}>
-                                    <div className="habit-challenge-row__top">
-                                        <span>{ch.label}</span>
-                                        <span className="sx-num">{ch.progress}/{ch.target}</span>
-                                    </div>
-                                    <div className="premium-progress-track">
-                                        <div className="premium-progress-fill safe habit-challenge-bar" style={{ width: `${Math.min(100, ch.pct)}%` }} />
-                                    </div>
-                                    <p className="dash-card__note">{ch.description}</p>
-                                    {!ch.started ? <button type="button" className="habit-challenge-start sx-link-btn mt-2" onClick={() => send('post', '/api/habit/challenge', { challenge_key: ch.key })}>Start</button> : null}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="premium-glass-card habit-glass-card dash-card js-reveal">
-                        <CardHead><h3 className="dash-card__title"><Icon name="gift" />Reward tiers (today’s spend)</h3></CardHead>
-                        <ul className="habit-tiers" id="habit-reward-tiers">
-                            {(h.reward_tiers || []).map((tier, i) => (
-                                <li key={i}><span>{tier.icon} {tier.label}</span><span className="sx-num">{tier.progress_pct}%</span></li>
-                            ))}
-                        </ul>
                         <div className="dash-card__foot">
-                            <p className="dash-mini-label">Score history (7d)</p>
+                            <p className="dash-mini-label">Last 7 days</p>
                             <div className="habit-mini-chart" id="habit-score-spark">
                                 {(h.score_history || []).map((pt) => {
                                     const height = Math.min(100, parseInt(pt.score, 10) || 0);
@@ -302,10 +157,25 @@ export default function HabitControl() {
                             </div>
                         </div>
                     </div>
+
+                    <GoalsCard />
                 </div>
+
+                <div className="premium-glass-card habit-glass-card dash-card js-reveal">
+                    <CardHead><h3 className="dash-card__title"><Icon name="life-buoy" />Tools for right now</h3></CardHead>
+                    <div className="habit-actions mt-4">
+                        <button type="button" id="habit-btn-craving" className="habit-action-btn habit-action-btn--primary" onClick={openSos}><Icon name="life-buoy" /> Craving SOS</button>
+                        <button type="button" id="habit-btn-focus" className="habit-action-btn" onClick={startFocus}><Icon name="moon" /> Focus mode</button>
+                        <button type="button" id="habit-btn-freeze" className="habit-action-btn" disabled={!h.streak_freeze_eligible} onClick={spendFreeze}>
+                            <Icon name="snowflake" /> Use freeze <span id="habit-freeze-balance" className="sx-num">({h.streak_freezes_balance ?? 0})</span>
+                        </button>
+                        <button type="button" id="habit-btn-reflection" className="habit-action-btn" onClick={() => setReflecting(true)}><Icon name="pen-line" /> Daily reflection</button>
+                    </div>
+                    <CoachChat />
+                </div>
+
             </div>
 
-            <CravingModal open={craving} onClose={() => setCraving(false)} />
             <ReflectionModal open={reflecting} onClose={() => setReflecting(false)} />
         </>
     );

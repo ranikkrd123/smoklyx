@@ -9,6 +9,7 @@ import { isDark } from '../../lib/theme.js';
 import { prefersReducedMotion } from '../../lib/hooks.js';
 import { useDash, useSynced, useNow, Fill, CardHead, rupees, rupeesGrouped } from './shared.jsx';
 import '../../styles/extras.css';
+import '../../styles/habit-control.css';
 
 const GOALS = [['headphones', '🎧 Headphones'], ['phone', '📱 Phone'], ['bike', '🏍️ Bike'], ['trip', '✈️ Trip']];
 const TRIGGER_COLOURS = ['#5046E5', '#0F8463', '#D99A3E', '#55557A', '#A5A8FA'];
@@ -25,6 +26,7 @@ function MoneyCard() {
     const [goalKey, setGoalKey] = useSynced(d.savings_goal_key || '');
     const [goalAmount, setGoalAmount] = useSynced(d.savings_goal_amount ?? '');
     const goal = d.savings_goal || {};
+    const tiers = d.habit?.reward_tiers || [];
 
     return (
         <div className="premium-glass-card dash-card js-reveal">
@@ -77,44 +79,17 @@ function MoneyCard() {
                     <span id="el-goal-target">{goal.active ? ` / ${rupees(goal.amount, 0)}` : ''}</span>
                 </p>
             </fieldset>
-        </div>
-    );
-}
 
-function ReductionCard() {
-    const { d, send, alert } = useDash();
-    const [days, setDays] = useState('');
-    const r = d.reduction || {};
-    const hasTarget = r.active && r.today_target > 0;
-    const pct = hasTarget ? Math.min(100, Math.round((r.today_actual / r.today_target) * 100)) : 0;
-    const over = hasTarget && r.today_actual > r.today_target;
-    const line = r.active && r.compare_line ? r.compare_line : r.completed ? r.message : 'No active plan.';
-
-    const start = () => {
-        const target = parseInt(days, 10);
-        if (!target || target < 7) {
-            alert('Enter at least 7 days to start a plan.');
-            return;
-        }
-        send('post', '/api/reduction-plan', { target_days: target });
-    };
-
-    return (
-        <div className="premium-glass-card dash-card js-reveal" id="reduction-card">
-            <CardHead><h3 className="dash-card__title"><Icon name="trending-down" />Reduction plan</h3></CardHead>
-            <p className="dash-card__sub">I want to quit in X days — we set gradual daily targets.</p>
-            <div className="dash-form-row">
-                <div className="sx-field">
-                    <label className="dash-mini-label" htmlFor="input-quit-days">Days</label>
-                    <input type="number" min="7" max="730" inputMode="numeric" id="input-quit-days" placeholder="30" className="sx-input sx-input--sm dash-num-input sx-num" value={days} onChange={(e) => setDays(e.target.value)} />
+            {tiers.length ? (
+                <div className="dash-card__foot">
+                    <p className="dash-mini-label">What today’s spend could have bought</p>
+                    <ul className="habit-tiers" id="habit-reward-tiers">
+                        {tiers.map((tier, n) => (
+                            <li key={n}><span>{tier.icon} {tier.label}</span><span className="sx-num">{tier.progress_pct}%</span></li>
+                        ))}
+                    </ul>
                 </div>
-                <button type="button" id="btn-start-plan" className="sx-btn sx-btn--primary sx-btn--sm" onClick={start}>Start plan</button>
-                <button type="button" id="btn-stop-plan" className="sx-link-btn sx-link-btn--danger" onClick={() => send('delete', '/api/reduction-plan')}>Stop plan</button>
-            </div>
-            <p className="dash-card__lead" id="el-reduction-line">{line}</p>
-            <div className="premium-progress-track mt-3">
-                <Fill id="el-reduction-bar" pct={pct} tone={over ? 'danger' : 'safe'} duration={0.85} />
-            </div>
+            ) : null}
         </div>
     );
 }
@@ -129,12 +104,13 @@ function shortSpan(minutes) {
     return `${Math.round(days / 30)} months`;
 }
 
-/** What the body gets back, counted live from the last cigarette. */
+/** Health in one card: today's risk level, what the body gets back as the gap grows, and what today cost. */
 function RecoveryCard() {
     const { d } = useDash();
     const [all, setAll] = useState(false);
     const now = useNow(true, 30000);
     const steps = d.recovery?.steps || [];
+    const risk = d.habit?.health_risk || { level: 'low', label: 'Low' };
     const last = d.gap_tracker?.last_smoked_at || d.recovery?.last_smoke_at;
     const since = last ? Math.max(0, (now - new Date(last).getTime()) / 60000) : null;
 
@@ -152,7 +128,9 @@ function RecoveryCard() {
 
     return (
         <div className="premium-glass-card dash-card js-reveal" id="recovery-card">
-            <CardHead><h3 className="dash-card__title"><Icon name="heart-pulse" />Health recovery</h3></CardHead>
+            <CardHead aside={<span className={`sx-pill health-risk health-risk--${risk.level || 'low'}`} id="habit-risk-label" title="From today against your limit and the weekly trend">Risk: {risk.label}</span>}>
+                <h3 className="dash-card__title"><Icon name="heart-pulse" />Health</h3>
+            </CardHead>
             <p className="dash-card__lead dash-card__lead--sage" id="el-recovery-body">{lead}</p>
             <div className="premium-progress-track mt-3" role="progressbar" aria-label="Progress to the next recovery step" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}>
                 <Fill id="el-recovery-bar" pct={pct} />
@@ -177,6 +155,10 @@ function RecoveryCard() {
                 <button type="button" className="sx-link-btn rec-toggle" aria-expanded={all} onClick={() => setAll((v) => !v)}>{all ? 'Show less' : 'Show the whole timeline'}</button>
             ) : null}
             <p className="dash-card__note">Typical timings from stop-smoking guidance. Each cigarette starts the clock again, and every body is different.</p>
+            <div className="dash-card__foot">
+                <p className="dash-mini-label">Life lost today (1 cigarette ≈ 11 minutes)</p>
+                <p className="dash-card__lead"><strong className="sx-num" id="val-life-min">{d.life.minutes}</strong> minutes{Number(d.life.minutes) >= 60 ? <> · <span className="sx-num" id="val-life-hr">{d.life.hours}</span> hours</> : null}</p>
+            </div>
         </div>
     );
 }
@@ -206,10 +188,9 @@ function NicotineCard() {
     );
 }
 
-/** 5. Health and money. */
+/** 5. Health and money: one card each, plus other nicotine and what triggers a cigarette. */
 export function HealthMoney() {
     const { d, page } = useDash();
-    const insights = d.ai_insights || [];
     const triggers = page.triggers || { items: [], top_label: '' };
     return (
         <section id="dash-health" className="dash-section" aria-labelledby="dash-health-title">
@@ -220,41 +201,13 @@ export function HealthMoney() {
 
             <div id="tour-analytics-section" className="dash-grid dash-grid--two">
                 <div className="dash-stack">
-                    <div className="premium-glass-card dash-card js-reveal">
-                        <CardHead><h3 className="dash-card__title"><Icon name="clock" />Life loss (today)</h3></CardHead>
-                        <p className="dash-card__sub">1 cigarette ≈ 11 minutes</p>
-                        <dl className="dash-kv dash-kv--amber">
-                            <div><dt>Minutes</dt><dd className="sx-num"><span id="val-life-min">{d.life.minutes}</span></dd></div>
-                            <div><dt>Hours</dt><dd className="sx-num"><span id="val-life-hr">{d.life.hours}</span></dd></div>
-                            <div><dt>Days</dt><dd className="sx-num"><span id="val-life-day">{d.life.days}</span></dd></div>
-                        </dl>
-                    </div>
-
                     <RecoveryCard />
                     <NicotineCard />
 
-                    <div className="premium-glass-card dash-card js-reveal" id="ai-insights-card">
-                        <CardHead><h3 className="dash-card__title"><Icon name="lightbulb" />AI coach insights</h3></CardHead>
-                        <ul className="dash-insights" id="el-ai-insights-list">
-                            {insights.length ? (
-                                insights.map((ins, i) => (
-                                    <li className={`premium-insight ${ins.type === 'warn' ? 'premium-insight--warn' : 'premium-insight--ok'} text-on-glass`} key={i}>{ins.text}</li>
-                                ))
-                            ) : (
-                                <li className="text-sm text-on-glass-muted">Keep logging — insights appear as patterns form.</li>
-                            )}
-                        </ul>
-                        <div className="dash-card__foot">
-                            <p className="dash-mini-label">Forecast</p>
-                            <p className="text-sm text-on-glass" id="el-prediction-month">{d.predictions?.month_projection_line}</p>
-                            <p className="dash-card__note" id="el-prediction-reduce">{d.predictions?.reduce_hint}</p>
-                        </div>
-                    </div>
                 </div>
 
                 <div className="dash-stack">
                     <MoneyCard />
-                    <ReductionCard />
                     <div className="premium-glass-card dash-card js-reveal js-chart-reveal">
                         <CardHead><h3 className="dash-card__title"><Icon name="pie-chart" />Trigger analytics</h3></CardHead>
                         <p className="dash-card__sub">{triggers.top_label}</p>

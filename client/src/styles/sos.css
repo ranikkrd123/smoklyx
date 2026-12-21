@@ -1,0 +1,101 @@
+/* ---------- Craving SOS ----------------------------------------------------- */
+.sos { width: 100%; max-width: 30rem; padding: 1.25rem 1.25rem 1.5rem; text-align: center; }
+.sos__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+.sos__eyebrow { display: inline-flex; align-items: center; gap: 0.4rem; font-size: var(--sx-text-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sx-danger); }
+.sos__close { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; color: var(--sx-muted); }
+.sos__close:hover { background: var(--sx-surface-2); color: var(--sx-ink); }
+.sos__title { font-family: var(--sx-font-serif); font-size: var(--sx-text-2xl); line-height: 1.2; color: var(--sx-ink); }
+.sos-muted { margin-top: 0.5rem; font-size: var(--sx-text-sm); color: var(--sx-muted); }
+.sos__text { margin: 0.75rem 0 1rem; color: var(--sx-ink-2); line-height: 1.6; }
+.sos__past { margin-top: 1rem; font-size: var(--sx-text-xs); color: var(--sx-muted); }
+.sos__question { margin-top: 1.25rem; font-weight: 600; color: var(--sx-ink); }
+.sos__error { margin-top: 0.75rem; font-size: var(--sx-text-sm); color: var(--sx-danger); }
+.sos__xp { display: inline-block; margin-bottom: 1rem; padding: 0.3rem 0.8rem; border-radius: 999px; background: var(--sx-sage-soft); color: var(--sx-sage-deep); font-weight: 700; font-size: var(--sx-text-sm); }
+.sos__row { display: flex; gap: 0.6rem; margin-top: 1.25rem; }
+.sos__row .sx-btn { flex: 1 1 0; }
+
+/* 1 to 10 */
+.sos-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.45rem; margin: 1.25rem 0; }
+.sos-scale__btn { min-height: 48px; border: 1px solid var(--sx-line-strong); border-radius: 12px; background: var(--sx-surface); font-weight: 700; font-size: var(--sx-text-lg); color: var(--sx-ink); font-variant-numeric: tabular-nums; }
+.sos-scale__btn:hover { border-color: var(--sx-clay); }
+.sos-scale__btn.is-on { color: #fff; border-color: transparent; }
+.sos-scale__btn.is-on[data-level='low'] { background: var(--sx-sage); }
+.sos-scale__btn.is-on[data-level='mid'] { background: var(--sx-amber); }
+.sos-scale__btn.is-on[data-level='high'] { background: var(--sx-danger); }
+.sos-scale__end { grid-column: span 2; text-align: left; font-size: var(--sx-text-xs); color: var(--sx-muted); }
+.sos-scale__end--right { grid-column: 4 / span 2; text-align: right; }
+
+/* The four things to do */
+.sos-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin: 1.25rem 0; }
+.sos-card { display: grid; justify-items: center; gap: 0.15rem; padding: 0.9rem 0.6rem; border: 1px solid var(--sx-line); border-radius: 16px; background: var(--sx-surface-2); text-align: center; }
+.sos-card:hover { border-color: var(--sx-clay); }
+.sos-card__icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 0.25rem; border-radius: 50%; background: var(--sx-clay-tint, rgba(80, 70, 229, 0.12)); color: var(--sx-clay-deep); }
+.sos-card__icon svg { width: 22px; height: 22px; }
+.sos-card__title { font-weight: 700; color: var(--sx-ink); }
+.sos-card__time { font-size: var(--sx-text-xs); font-weight: 600; color: var(--sx-clay-deep); }
+.sos-card__text { font-size: var(--sx-text-xs); color: var(--sx-muted); }
+.sos-card.is-done { border-color: var(--sx-sage); }
+.sos-card.is-done .sos-card__icon { background: var(--sx-sage-soft); color: var(--sx-sage-deep); }
+.sos-card.is-done .sos-card__time { color: var(--sx-sage-deep); }
+
+/* Inside a tool */
+.sos-tool__head { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+.sos-back { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 40px; font-size: var(--sx-text-sm); font-weight: 600; color: var(--sx-muted); }
+.sos-back:hover { color: var(--sx-ink); }
+.sos-timer { font-size: var(--sx-text-lg); font-weight: 700; color: var(--sx-ink); }
+.sos-tool__title { margin-top: 0.25rem; font-family: var(--sx-font-serif); font-size: var(--sx-text-xl, 1.35rem); color: var(--sx-ink); }
+.sos-tool__done { margin-top: 1.25rem; }
+.sos-big-icon { display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 84px; margin: 1.25rem auto 0.5rem; border-radius: 50%; background: var(--sx-clay-tint, rgba(80, 70, 229, 0.12)); color: var(--sx-clay-deep); }
+.sos-big-icon svg { width: 40px; height: 40px; }
+.sos-steps { margin: 0.75rem auto 0; padding-left: 1.2rem; max-width: 22rem; list-style: decimal; text-align: left; color: var(--sx-ink-2); line-height: 1.6; }
+
+.sos-breath { display: flex; align-items: center; justify-content: center; height: 12rem; margin-top: 0.5rem; }
+.sos-breath__orb { width: 10rem; height: 10rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #EAF7F1, var(--sx-sage-soft) 55%, #ABE6CF); box-shadow: 0 0 0 12px rgba(15, 132, 99, 0.1), 0 0 0 26px rgba(15, 132, 99, 0.05); transition-property: transform; transition-timing-function: ease-in-out; }
+.sos-breath__phase { font-size: var(--sx-text-lg); font-weight: 700; color: var(--sx-ink); }
+
+.sos-game { position: relative; height: 17rem; margin-top: 0.75rem; border: 1px solid var(--sx-line); border-radius: 16px; background: var(--sx-surface-2); overflow: hidden; touch-action: manipulation; }
+.sos-bubble { position: absolute; border-radius: 50%; border: 0; padding: 0; cursor: pointer; animation: sos-bubble linear forwards; box-shadow: inset -6px -8px 14px rgba(0, 0, 0, 0.12), inset 6px 8px 14px rgba(255, 255, 255, 0.55); }
+.sos-bubble--0 { background: #8B8AF5; }
+.sos-bubble--1 { background: #57C7A4; }
+.sos-bubble--2 { background: #F0B45C; }
+@keyframes sos-bubble {
+    0% { transform: scale(0.3); opacity: 0; }
+    12% { transform: scale(1); opacity: 1; }
+    80% { transform: scale(1.05) translateY(-10px); opacity: 1; }
+    100% { transform: scale(1.1) translateY(-18px); opacity: 0; }
+}
+
+.sos-walkbar { height: 10px; margin: 0.75rem 0 1rem; border-radius: 999px; background: var(--sx-line); overflow: hidden; }
+.sos-walkbar span { display: block; height: 100%; border-radius: inherit; background: var(--sx-grad, var(--sx-clay)); transition: width 0.3s linear; }
+.sos-walk__line { min-height: 3.2em; font-weight: 600; color: var(--sx-ink); line-height: 1.5; }
+
+/* After */
+.sos-outcomes { display: grid; gap: 0.45rem; margin-top: 0.6rem; }
+.sos-chip { min-height: 46px; padding: 0 1rem; border: 1px solid var(--sx-line-strong); border-radius: 12px; background: var(--sx-surface); font-weight: 600; color: var(--sx-ink); }
+.sos-chip:hover { border-color: var(--sx-clay); }
+.sos-chip.is-on { background: var(--sx-clay); border-color: var(--sx-clay); color: #fff; }
+
+.sos-result { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.sos-result__num { font-family: var(--sx-font-serif); font-size: 3.25rem; line-height: 1; color: var(--sx-muted); }
+.sos-result__num--after { color: var(--sx-sage-deep); }
+.sos-result__arrow { font-size: 1.75rem; color: var(--sx-muted); }
+
+/* The button on the dashboard */
+.premium-btn-sos { border-color: var(--sx-danger); color: var(--sx-danger); background: var(--sx-danger-soft); font-weight: 700; }
+.premium-btn-sos:hover { background: var(--sx-danger); color: #fff; border-color: var(--sx-danger); }
+html.dark .premium-btn-sos { background: rgba(224, 116, 107, 0.14); color: #F0A39B; border-color: rgba(224, 116, 107, 0.55); }
+html.dark .premium-btn-sos:hover { background: var(--sx-danger); color: #fff; }
+html.dark .sos-breath__orb { background: radial-gradient(circle at 35% 30%, #1B7A61, var(--sx-sage-soft) 55%, #0E4D3D); }
+
+@media (prefers-reduced-motion: reduce) {
+    .sos-bubble { animation: none; }
+    .sos-walkbar span { transition: none; }
+}
+.sos__past + .sx-btn { margin-top: 1rem; }
+
+/* Calm sounds: the circle breathes by itself */
+.sos-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.sos-breath__orb--slow { animation: sos-slow-breath 10s ease-in-out infinite; }
+@keyframes sos-slow-breath { 0%, 100% { transform: scale(0.6); } 45%, 55% { transform: scale(1); } }
+.sos-sound { max-width: 16rem; margin: 0.5rem auto 0; text-align: left; }
+.sos-sound .dash-mini-label { margin-bottom: 0.3rem; }

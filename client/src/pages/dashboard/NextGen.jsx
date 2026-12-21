@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
+import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import Modal from '../../components/Modal.jsx';
 import { api } from '../../lib/api.js';
 import { prefersReducedMotion } from '../../lib/hooks.js';
-import { useDash, useNow, useSynced, Fill, CardHead, rupees, getAudioContext, playChime } from './shared.jsx';
+import { useDash, useNow, useSynced, Fill, CardHead, rupees, playChime } from './shared.jsx';
 import '../../styles/next-gen-habit.css';
 
 const RING_LEN = 2 * Math.PI * 52;
@@ -15,165 +15,6 @@ function formatDuration(ms) {
     if (ms <= 0) return '0:00';
     const s = Math.ceil(ms / 1000);
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-// ---- Mind reset sound ---------------------------------------------------------
-
-const MIND_TRACKS = [
-    '/music/emand_edroff-cosmic-connection-471909.mp3',
-    '/music/metriko-cosmic-exploration-soundscape-364796.mp3',
-    '/music/metriko-cosmic-tranquility-364767.mp3',
-];
-const MIND_SOUND_KEY = 'smoklyx-mind-reset-sound';
-const MIND_OPTIONS = [['random', 'Random (each time)'], ['0', 'Cosmic connection'], ['1', 'Cosmic exploration'], ['2', 'Cosmic tranquility']];
-
-let mindAudio = null;
-let mindOsc = null;
-let mindGain = null;
-
-function stopMindHum() {
-    const osc = mindOsc;
-    const gain = mindGain;
-    mindOsc = null;
-    mindGain = null;
-    if (!osc && !gain) return;
-    try {
-        const ctx = gain?.context;
-        if (gain && ctx && ctx.state !== 'closed') {
-            const now = ctx.currentTime;
-            gain.gain.cancelScheduledValues(now);
-            gain.gain.setValueAtTime(Math.max(0.001, Math.min(gain.gain.value, 0.12)), now);
-            gain.gain.linearRampToValueAtTime(0, now + 0.22);
-        }
-    } catch {
-        /* ignore */
-    }
-    setTimeout(() => {
-        try {
-            osc?.stop();
-            osc?.disconnect();
-            gain?.disconnect();
-        } catch {
-            /* ignore */
-        }
-    }, 280);
-}
-
-/** A quiet hum for when the music files cannot be played. */
-function startMindHum() {
-    stopMindHum();
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    const arm = () => {
-        try {
-            const osc = ctx.createOscillator();
-            osc.type = 'sine';
-            osc.frequency.value = 196;
-            const gain = ctx.createGain();
-            gain.gain.value = 0;
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            gain.gain.linearRampToValueAtTime(0.055, ctx.currentTime + 0.45);
-            osc.start();
-            mindOsc = osc;
-            mindGain = gain;
-        } catch {
-            /* ignore */
-        }
-    };
-    try {
-        if (ctx.state === 'suspended') ctx.resume().then(arm).catch(() => {});
-        else arm();
-    } catch {
-        /* ignore */
-    }
-}
-
-function stopMindSound() {
-    stopMindHum();
-    const audio = mindAudio;
-    mindAudio = null;
-    if (!audio) return;
-    try {
-        audio.pause();
-        audio.removeAttribute('src');
-        audio.load();
-    } catch {
-        /* ignore */
-    }
-}
-
-/** Loop the chosen track until the person leaves. */
-function startMindSound(pick) {
-    stopMindSound();
-    const index = pick === 'random' ? Math.floor(Math.random() * MIND_TRACKS.length) : Math.min(MIND_TRACKS.length - 1, Math.max(0, parseInt(pick, 10) || 0));
-    const audio = new Audio(MIND_TRACKS[index]);
-    audio.loop = true;
-    audio.volume = 0.45;
-    mindAudio = audio;
-    const fallBack = () => {
-        if (mindAudio !== audio) return;
-        mindAudio = null;
-        try {
-            audio.pause();
-        } catch {
-            /* ignore */
-        }
-        startMindHum();
-    };
-    audio.addEventListener('error', fallBack, { once: true });
-    audio.play().catch(fallBack);
-}
-
-const savedMindPick = () => {
-    try {
-        const saved = localStorage.getItem(MIND_SOUND_KEY);
-        return MIND_OPTIONS.some(([value]) => value === saved) ? saved : 'random';
-    } catch {
-        return 'random';
-    }
-};
-
-export function MindReset({ open, onClose }) {
-    const orb = useRef(null);
-    const [pick, setPick] = useState(savedMindPick);
-
-    useEffect(() => {
-        if (!open) return undefined;
-        let tween = null;
-        if (orb.current && !prefersReducedMotion()) tween = gsap.to(orb.current, { scale: 1.25, duration: 4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-        startMindSound(savedMindPick());
-        return () => {
-            tween?.kill();
-            stopMindSound();
-        };
-    }, [open]);
-
-    const choose = (value) => {
-        setPick(value);
-        try {
-            localStorage.setItem(MIND_SOUND_KEY, value);
-        } catch {
-            /* private mode */
-        }
-        startMindSound(value);
-    };
-
-    return (
-        <Modal open={open} onClose={onClose} overlayClass="z-[80] p-6 nextgen-mind-reset" id="ng-mind-modal" labelledBy="ng-mind-title" pop={false}>
-            <div className="text-center px-6 max-w-md w-full flex flex-col items-center">
-                <p className="text-on-glass-muted text-sm mb-6" id="ng-mind-title">Breathe with the circle</p>
-                <div className="w-full max-w-xs text-left">
-                    <label htmlFor="ng-mind-track-pick" className="text-xs text-on-glass-muted block mb-1.5">Ambience sound</label>
-                    <select id="ng-mind-track-pick" className="sx-select sx-select--sm w-full" value={pick} onChange={(e) => choose(e.target.value)}>
-                        {MIND_OPTIONS.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
-                    </select>
-                </div>
-                <div className="nextgen-breath" id="ng-breath-orb" ref={orb} />
-                <button type="button" id="ng-mind-close" className="rounded-full border border-ink-200 bg-ink-50 px-6 py-2 text-sm text-on-glass hover:bg-ink-100" onClick={onClose}>Exit</button>
-            </div>
-        </Modal>
-    );
 }
 
 // ---- Celebration ----------------------------------------------------------------
@@ -355,7 +196,7 @@ function DelayCard() {
     );
 }
 
-function ReasonCard({ onWhy, onMind }) {
+function ReasonCard({ onWhy }) {
     const { d, send, alert } = useDash();
     const [goal, setGoal] = useSynced(d.personal_goal || '');
     const save = () => {
@@ -374,14 +215,46 @@ function ReasonCard({ onWhy, onMind }) {
             <button type="button" id="ng-save-goal" className="sx-link-btn mt-3" onClick={save}>Save reminder</button>
             <div className="nextgen-reasons">
                 <button type="button" id="ng-btn-why" className="nextgen-chip nextgen-chip--wide" onClick={onWhy}><Icon name="help-circle" className="w-4 h-4" />Why not smoke?</button>
-                <button type="button" id="ng-btn-mind" className="nextgen-chip nextgen-chip--wide" onClick={onMind}><Icon name="brain" className="w-4 h-4" />Mind reset</button>
             </div>
         </div>
     );
 }
 
-/** 4. Delay control, XP and the person's own reasons. */
-export default function NextGen({ onMind }) {
+/** What the log says about this person: their habit type, what stands out, and where the month is heading. */
+function InsightsCard() {
+    const { d } = useDash();
+    const insights = d.ai_insights || [];
+    // The habit tip is often one of the insights too; say it once.
+    const suggestion = insights.some((ins) => ins.text === d.habit_dna?.suggestion) ? null : d.habit_dna?.suggestion;
+    const forecast = [d.predictions?.month_projection_line, d.future_projection?.line, d.predictions?.reduce_hint].filter(Boolean);
+    return (
+        <div className="nextgen-glass" id="ai-insights-card">
+            <CardHead aside={d.habit_dna?.habit_label ? <span className="nextgen-xp-title" id="ng-habit-type">{d.habit_dna.habit_label}</span> : null}>
+                <h3 className="dash-card__title"><Icon name="lightbulb" />Insights</h3>
+            </CardHead>
+            {suggestion ? <p className="dash-card__note" id="ng-habit-suggestion">{suggestion}</p> : null}
+            <ul className="dash-insights" id="el-ai-insights-list">
+                {insights.length ? (
+                    insights.map((ins, i) => (
+                        <li className={`premium-insight ${ins.type === 'warn' ? 'premium-insight--warn' : 'premium-insight--ok'} text-on-glass`} key={i}>{ins.text}</li>
+                    ))
+                ) : (
+                    <li className="text-sm text-on-glass-muted">Keep logging — insights appear as patterns form.</li>
+                )}
+            </ul>
+            {forecast.length ? (
+                <div className="dash-card__foot">
+                    <p className="dash-mini-label">Forecast</p>
+                    {forecast.map((line, i) => <p className={i === 0 ? 'text-sm text-on-glass' : 'dash-card__note'} key={line}>{line}</p>)}
+                </div>
+            ) : null}
+            <Link to="/history" className="sx-link-btn mt-3">See your full week in Analytics</Link>
+        </div>
+    );
+}
+
+/** 4. Delay control, XP, insights and the person's own reasons. */
+export default function NextGen() {
     const { d } = useDash();
     const [why, setWhy] = useState(false);
     const xp = d.xp_level || {};
@@ -402,21 +275,9 @@ export default function NextGen({ onMind }) {
                             <Fill id="ng-xp-bar" className="nextgen-xp-fill" tone="" pct={xp.progress_pct} duration={0.6} />
                         </div>
                     </div>
-                    <div className="nextgen-glass">
-                        <CardHead><h3 className="dash-card__title"><Icon name="dna" />Habit DNA</h3></CardHead>
-                        <p className="dash-card__lead"><span id="ng-habit-label">Your habit type:</span> <span className="nextgen-xp-title" id="ng-habit-type">{d.habit_dna?.habit_label || '—'}</span></p>
-                        <p className="dash-card__note" id="ng-habit-suggestion">{d.habit_dna?.suggestion || ''}</p>
-                    </div>
-                    <div className="nextgen-glass">
-                        <CardHead><h3 className="dash-card__title"><Icon name="trending-up" />Future projection</h3></CardHead>
-                        <p className="dash-card__note" id="ng-future-line">{d.future_projection?.line || ''}</p>
-                    </div>
-                    <div className="nextgen-glass">
-                        <CardHead><h3 className="dash-card__title"><Icon name="calendar-range" />Weekly review</h3></CardHead>
-                        <p className="dash-card__note" id="ng-weekly-line">{d.weekly_review?.summary_line || ''}</p>
-                    </div>
+                    <InsightsCard />
                 </div>
-                <ReasonCard onWhy={() => setWhy(true)} onMind={onMind} />
+                <ReasonCard onWhy={() => setWhy(true)} />
             </div>
             <WhyModal open={why} onClose={() => setWhy(false)} />
         </>

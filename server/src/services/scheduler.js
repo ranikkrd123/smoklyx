@@ -12,6 +12,7 @@ import { schema, ensureSchema } from '../migrate.js';
 import { notify, prune } from './notify.js';
 import { processRetries, pushReady } from './push.js';
 import { emailReady } from './email.js';
+import { riskProfile } from './smart.js';
 import { localParts, clockMinutes, inWindow } from './tz.js';
 import { logsBetween, totalForRange, countForDate } from './stats.js';
 import { formatDurationLabel, numberFormat } from './format.js';
@@ -164,6 +165,61 @@ async function runReminders(now) {
     return created;
 }
 
+// ---- High-risk times --------------------------------------------------------------
+
+// The warning goes out a quarter of an hour before the risky hour begins, and only in the
+// first twenty minutes of that window: late, it would arrive in the middle of the hour it is about.
+const RISK_LEAD = 15;
+const RISK_WINDOW = 20;
+const RISK_PER_DAY = 2;
+const RISK_TIPS = [
+    'Open Craving SOS before the urge builds.',
+    'Start a delay timer now and see how far it carries you.',
+    'Have a glass of water ready and step away for five minutes.',
+    'Decide now what you will do instead when it hits.',
+];
+
+export async function runRiskAlerts(now, onlyUserId = null) {
+    if (!schema.smart) return 0;
+    const users = await query(
+        `SELECT u.id, p.*
+           FROM users u
+           JOIN notification_preferences p ON p.user_id = u.id
+          WHERE u.is_disabled = 0 AND p.notification_enabled = 1 AND p.risk_alerts = 1
+            AND EXISTS (SELECT 1 FROM push_subscriptions ps WHERE ps.user_id = u.id)`,
+    );
+    let created = 0;
+    for (const u of users) {
+        if (onlyUserId && u.id !== onlyUserId) continue;
+        const local = localParts(now, u.timezone);
+        const profile = await riskProfile(u.id, u.timezone, { now });
+        if (!profile.enough) continue;
+        // The strongest hours of the day get the day's warnings.
+        const chosen = [...profile.risk_hours].sort((a, b) => b.count - a.count).slice(0, RISK_PER_DAY);
+        for (const h of chosen) {
+            if (!inWindow(local.minutes, (h.hour * 60 - RISK_LEAD + 1440) % 1440, RISK_WINDOW)) continue;
+            // Named for the day the hour falls on, so a warning sent at 23:45 for midnight is not repeated.
+            const key = `risk:${localParts(new Date(now.getTime() + RISK_LEAD * 60000), u.timezone).date}:${h.hour}`;
+            if (await alreadySent(u.id, key)) continue;
+            // Someone who has just smoked does not need to be told a craving is coming.
+            const recent = await value('SELECT 1 FROM cigarette_events WHERE user_id = ? AND logged_at >= ? LIMIT 1', [u.id, sqlDateTime(new Date(now.getTime() - 30 * 60000))]);
+            if (recent) continue;
+            const tip = RISK_TIPS[(Number(local.date.slice(8)) + h.hour) % RISK_TIPS.length];
+            const sent = await notify(u.id, 'risk_time', {
+                wait: true,
+                now,
+                prefs: u,
+                url: '/dashboard?sos=1',
+                dedupeKey: key,
+                title: `${h.label} is usually a tough hour`,
+                message: `About ${h.share}% of your cigarettes happen around ${h.label}. ${tip}`,
+            });
+            if (sent) created += 1;
+        }
+    }
+    return created;
+}
+
 // ---- Target gap ---------------------------------------------------------------
 
 async function runGapAlerts(now) {
@@ -264,7 +320,7 @@ export async function tick(now = new Date()) {
         const [[lock]] = await conn.query("SELECT GET_LOCK('smoklyx_notify_tick', 0) AS ok");
         if (Number(lock.ok) !== 1) return { skipped: 'locked' };
 
-        const out = { reminders: 0, gaps: 0, delays: 0, retries: 0 };
+        const out = { reminders: 0, risk: 0, gaps: 0, delays: 0, retries: 0 };
         const step = async (name, fn) => {
             try {
                 out[name] = await fn();
@@ -278,6 +334,7 @@ export async function tick(now = new Date()) {
             await pool.query('INSERT IGNORE INTO notification_preferences (user_id, created_at, updated_at) SELECT id, ?, ? FROM users', [ts, ts]);
         });
         await step('reminders', () => runReminders(now));
+        await step('risk', () => runRiskAlerts(now));
         await step('gaps', () => runGapAlerts(now));
         await step('delays', () => runDelayAlerts(now));
         if (pushReady()) await step('retries', async () => (await processRetries(now)).sent);

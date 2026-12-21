@@ -5,6 +5,7 @@ import {
     Moon, MousePointerClick, PenLine, ChartPie, CirclePlay, Plus, Shield, ShieldCheck, Smartphone, Snowflake,
     Sparkles, Target, Timer, Trash2, TrendingDown, TrendingUp, User, Users, Wallet, Wind, CirclePlus, CalendarDays,
     Bell, CloudOff, RefreshCw, Settings, Droplets, Minus, Share2, BookOpen, UserPlus, Copy, Sun, FileDown, X, Link2,
+    GlassWater, Footprints, Gamepad2, ArrowLeft,
 } from 'lucide-react';
 
 // Icons are looked up by the short names the data and markup use.
@@ -23,6 +24,7 @@ const ICONS = {
     'plus-circle': CirclePlus, 'calendar-days': CalendarDays, bell: Bell, 'cloud-off': CloudOff,
     'refresh-cw': RefreshCw, settings: Settings, droplets: Droplets, minus: Minus, share: Share2,
     'book-open': BookOpen, 'user-plus': UserPlus, copy: Copy, sun: Sun, 'file-down': FileDown, x: X, link: Link2,
+    'glass-water': GlassWater, footprints: Footprints, gamepad: Gamepad2, 'arrow-left': ArrowLeft,
 };
 
 /** A decorative icon. Unknown names fall back to the badge icon rather than breaking the page. */

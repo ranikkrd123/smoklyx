@@ -23,7 +23,7 @@ export const useStore = (store) => useSyncExternalStore(store.subscribe, store.g
  * The dashboard's quick actions. The top bar and the bottom bar show "Log" and
  * "Pause" buttons, but the dashboard page owns what they do; it registers here.
  */
-export const dashActions = createStore({ active: false, smokeLocked: false, openSmoke: null, startPanic: null, openMind: null });
+export const dashActions = createStore({ active: false, smokeLocked: false, openSmoke: null, openSos: null });
 
 /** A one-line notice shown at the top of the next page (e.g. "User created."). */
 export const flash = createStore(null);

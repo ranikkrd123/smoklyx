@@ -13,7 +13,8 @@ import { useTitle, prefersReducedMotion } from '../lib/hooks.js';
 import { DashContext, lockTimeMs, lockReason, playBeep } from './dashboard/shared.jsx';
 import { Today, JumpNav, Gaps } from './dashboard/Top.jsx';
 import HabitControl from './dashboard/HabitControl.jsx';
-import NextGen, { MindReset, DelaySuccessModal, DelayFailModal, DelayInterruptModal } from './dashboard/NextGen.jsx';
+import CravingSOS from './dashboard/CravingSOS.jsx';
+import NextGen, { DelaySuccessModal, DelayFailModal, DelayInterruptModal } from './dashboard/NextGen.jsx';
 import { HealthMoney, Achievements, Calendar, LeaderStrip } from './dashboard/Lower.jsx';
 import '../styles/dashboard-premium.css';
 import '../styles/extras.css';
@@ -65,42 +66,6 @@ function TriggerModal({ open, onClose, onPick }) {
     );
 }
 
-/** Ten quiet minutes with a breathing circle; logging is paused while it runs. */
-function PanicModal({ open, onClose, onFinished }) {
-    const [left, setLeft] = useState(600);
-    const finished = useRef(onFinished);
-    finished.current = onFinished;
-
-    useEffect(() => {
-        if (!open) return undefined;
-        let remaining = 600;
-        setLeft(remaining);
-        const timer = setInterval(() => {
-            remaining -= 1;
-            setLeft(remaining);
-            if (remaining <= 0) {
-                clearInterval(timer);
-                finished.current();
-            }
-        }, 1000);
-        return () => clearInterval(timer);
-    }, [open]);
-
-    const shown = Math.max(0, left);
-    return (
-        <Modal open={open} onClose={onClose} id="panic-modal" labelledBy="panic-modal-title">
-            <div className="modal-glass max-w-sm w-full p-8 text-center">
-                <div className="flex justify-center mb-6"><div className="breathe-ring" /></div>
-                <p className="text-on-glass font-semibold text-lg mb-2" id="panic-modal-title">Breathe with the circle</p>
-                <p className="text-on-glass-muted text-sm mb-4" id="panic-motivate">You are stronger than the urge.</p>
-                <p className="text-3xl font-mono text-on-glass mb-4" id="panic-timer">{Math.floor(shown / 60)}:{String(shown % 60).padStart(2, '0')}</p>
-                <p className="text-xs text-on-glass-muted">Logging is paused for 10 minutes.</p>
-                <button type="button" id="panic-close" className="btn-gradient mt-6" onClick={onClose}>Close</button>
-            </div>
-        </Modal>
-    );
-}
-
 /** Cards rise a little as they scroll into view. */
 function useReveals(ready) {
     const root = useRef(null);
@@ -135,9 +100,8 @@ export default function Dashboard() {
     const [error, setError] = useState(null);
 
     const [triggerOpen, setTriggerOpen] = useState(false);
-    const [panicOpen, setPanicOpen] = useState(false);
+    const [sosOpen, setSosOpen] = useState(false);
     const [interruptOpen, setInterruptOpen] = useState(false);
-    const [mindOpen, setMindOpen] = useState(false);
     const [failOpen, setFailOpen] = useState(false);
     const [success, setSuccess] = useState(null);
     const [, tick] = useState(0);
@@ -302,19 +266,14 @@ export default function Dashboard() {
         }
     };
 
-    const startPanic = useCallback(async () => {
-        const data = await send('post', '/api/panic');
-        if (data) setPanicOpen(true);
-    }, [send]);
-
-    const openMind = useCallback(() => setMindOpen(true), []);
+    const openSos = useCallback(() => setSosOpen(true), []);
 
     // The top bar and the bottom bar drive the same actions.
     const ready = !!d;
     useEffect(() => {
-        if (ready) dashActions.set({ active: true, smokeLocked, openSmoke, startPanic, openMind });
-    }, [ready, smokeLocked, openSmoke, startPanic, openMind]);
-    useEffect(() => () => dashActions.set({ active: false, smokeLocked: false, openSmoke: null, startPanic: null, openMind: null }), []);
+        if (ready) dashActions.set({ active: true, smokeLocked, openSmoke, openSos });
+    }, [ready, smokeLocked, openSmoke, openSos]);
+    useEffect(() => () => dashActions.set({ active: false, smokeLocked: false, openSmoke: null, openSos: null }), []);
 
     // Arriving from the + button on another page opens the log dialog straight away.
     useEffect(() => {
@@ -324,6 +283,15 @@ export default function Dashboard() {
         setParams(next, { replace: true });
         openSmoke(document.getElementById('btn-smoke'));
     }, [ready, params, setParams, openSmoke]);
+
+    // A high-risk time alert opens Craving SOS directly.
+    useEffect(() => {
+        if (!ready || params.get('sos') !== '1') return;
+        const next = new URLSearchParams(params);
+        next.delete('sos');
+        setParams(next, { replace: true });
+        setSosOpen(true);
+    }, [ready, params, setParams]);
 
     // Entries saved while offline have now reached the server.
     useEffect(() => {
@@ -364,7 +332,11 @@ export default function Dashboard() {
         send('post', '/api/nextgen/delay/break');
     };
 
-    const context = useMemo(() => ({ d, page, apply, send, alert, smokeLocked, openSmoke, startPanic }), [d, page, apply, send, alert, smokeLocked, openSmoke, startPanic]);
+    // XP may have changed; bring the numbers up to date quietly.
+    const afterSos = useCallback(() => {
+        api.get('/api/dashboard').then(apply).catch(() => {});
+    }, [apply]);
+    const context = useMemo(() => ({ d, page, apply, send, alert, smokeLocked, openSmoke, openSos }), [d, page, apply, send, alert, smokeLocked, openSmoke, openSos]);
 
     if (!d || !page) return <PageState error={error} />;
 
@@ -390,7 +362,7 @@ export default function Dashboard() {
                         <h2 id="dash-delay-title" className="dash-section__title">Delay it, don’t fight it</h2>
                         <p className="dash-section__sub">Most cravings fade in a few minutes. Put a timer on this one.</p>
                     </header>
-                    <NextGen onMind={openMind} />
+                    <NextGen />
                 </section>
 
                 <HealthMoney />
@@ -400,18 +372,10 @@ export default function Dashboard() {
             </div>
 
             <TriggerModal open={triggerOpen} onClose={() => setTriggerOpen(false)} onPick={logCigarette} />
-            <PanicModal
-                open={panicOpen}
-                onClose={() => setPanicOpen(false)}
-                onFinished={() => {
-                    setPanicOpen(false);
-                    refresh();
-                }}
-            />
+            <CravingSOS open={sosOpen} onClose={() => setSosOpen(false)} onSaved={afterSos} />
             <DelayInterruptModal open={interruptOpen} onClose={() => setInterruptOpen(false)} onBreak={breakDelay} />
             <DelaySuccessModal result={success} onClose={() => setSuccess(null)} />
             <DelayFailModal open={failOpen} onClose={() => setFailOpen(false)} />
-            <MindReset open={mindOpen} onClose={() => setMindOpen(false)} />
         </DashContext.Provider>
     );
 }

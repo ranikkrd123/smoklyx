@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import {
     ArrowLeft, Bell, BellOff, BellRing, CalendarClock, ChartColumn, Check, CircleAlert, CircleCheck, Download, EllipsisVertical, Gauge, Globe,
-    Heart, Laptop, Mail, MonitorDown, Moon, MoonStar, Send, Share, Smartphone, SquarePlus, Sun, Sunrise, Timer, Trash2, Vibrate, Volume2, VolumeX,
+    Heart, Laptop, Mail, MonitorDown, Sparkles, TriangleAlert, Moon, MoonStar, Send, Share, Smartphone, SquarePlus, Sun, Sunrise, Timer, Trash2, Vibrate, Volume2, VolumeX,
 } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.js';
@@ -267,6 +267,45 @@ const SOUNDS = [
     { key: 'silent', Icon: VolumeX, label: 'Silent' },
 ];
 
+const clock12 = (hhmm) => {
+    const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+    return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+};
+const listed = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+
+/** What the person's own log says about their day, and the reminders that follow from it. */
+function SmartCard({ insights, prefs, all, save }) {
+    if (!insights) return null;
+    if (!insights.enough) {
+        return (
+            <Card Icon={Sparkles} title="Smart reminders" sub="Reminders that fit the way you actually smoke.">
+                <p className="nx-note">
+                    Keep logging for about a week and Smokly X will learn your pattern: your toughest hours, and the best times to remind you.
+                    {insights.days ? ` So far: ${insights.days} of ${insights.needed_days} days.` : ''}
+                </p>
+            </Card>
+        );
+    }
+    const s = insights.suggested;
+    const applied = prefs.morning_time === s.morning_time && prefs.evening_time === s.evening_time;
+    return (
+        <Card Icon={Sparkles} title="Smart reminders" sub={`Learned from your last ${insights.days} days of logging.`}>
+            <p className="nx-insight">
+                Your first cigarette is usually around <strong>{clock12(insights.first_time)}</strong> and your last around <strong>{clock12(insights.last_time)}</strong>.
+                {insights.risk_hours.length ? <> Your toughest {insights.risk_hours.length === 1 ? 'hour is' : 'hours are'} <strong>{listed(insights.risk_hours.map((h) => h.label))}</strong>.</> : ' No single hour stands out.'}
+            </p>
+            <Row Icon={TriangleAlert} label="High-risk time alerts" hint={insights.risk_hours.length ? 'A nudge 15 minutes before your toughest hours, up to twice a day' : 'Nothing to warn about yet; this starts once an hour stands out'} off={!all}>
+                <Switch checked={!!prefs.risk_alerts} onChange={(v) => save({ risk_alerts: v })} label="High-risk time alerts" disabled={!all} />
+            </Row>
+            <Row Icon={CalendarClock} label="Suggested schedule" hint={`Morning at ${clock12(s.morning_time)}, just before your first. Evening summary at ${clock12(s.evening_time)}, after your last.`} off={!all}>
+                <button type="button" className="nx-btn nx-btn--soft" disabled={!all || applied} onClick={() => save({ morning_time: s.morning_time, evening_time: s.evening_time })}>
+                    {applied ? <><Check {...icon} />In use</> : 'Use these times'}
+                </button>
+            </Row>
+        </Card>
+    );
+}
+
 const EMAIL_TOGGLES = [
     { key: 'email_weekly_report', Icon: ChartColumn, label: 'Weekly report', hint: 'Monday morning: last week against the week before' },
     { key: 'email_reminders', Icon: CalendarClock, label: 'Daily reminders', hint: 'The morning, afternoon and evening check-ins you have switched on' },
@@ -412,6 +451,8 @@ export default function NotificationSettings() {
                     </Row>
                 ))}
             </Card>
+
+            <SmartCard insights={data.insights} prefs={p} all={all} save={save} />
 
             <EmailCard configured={data.email_configured} prefs={p} all={all} save={save} />
 

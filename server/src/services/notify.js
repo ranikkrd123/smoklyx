@@ -23,6 +23,7 @@ export const TYPES = {
     morning: { category: 'reminder', pref: 'morning_reminder' },
     afternoon: { category: 'reminder', pref: 'afternoon_reminder' },
     evening: { category: 'reminder', pref: 'evening_reminder' },
+    risk_time: { category: 'reminder', pref: 'risk_alerts' },
     delay_completed: { category: 'quit', pref: 'quit_reminders' },
     delay_encouragement: { category: 'quit', pref: 'quit_reminders' },
     quit_goal: { category: 'quit', pref: 'quit_reminders' },
@@ -34,6 +35,8 @@ export const TYPES = {
 export const CATEGORIES = ['limit', 'gap', 'reminder', 'quit', 'report', 'system'];
 export const SOUNDS = ['default', 'sound', 'silent'];
 export const TOGGLES = ['notification_enabled', 'daily_limit_alerts', 'target_gap_alerts', 'morning_reminder', 'afternoon_reminder', 'evening_reminder', 'quit_reminders', 'weekly_report', 'quiet_hours_enabled', 'timezone_auto'];
+// Switches that arrived with later database updates; each is offered only once its column exists.
+export const SMART_TOGGLES = ['risk_alerts'];
 export const CLOCKS = ['morning_time', 'afternoon_time', 'evening_time', 'quit_goal_time', 'quiet_hours_start', 'quiet_hours_end'];
 
 // ---- Preferences ------------------------------------------------------------
@@ -61,6 +64,7 @@ export function publicPrefs(p) {
     for (const key of TOGGLES) out[key] = !!Number(p[key]);
     for (const key of CLOCKS) out[key] = p[key];
     for (const key of EMAIL_TOGGLES) out[key] = schema.emailPrefs ? !!Number(p[key]) : false;
+    for (const key of SMART_TOGGLES) out[key] = schema.smart ? !!Number(p[key]) : false;
     return out;
 }
 

@@ -54,8 +54,6 @@
 .dash-today__actions .sx-btn { flex: 1 1 13rem; white-space: normal; text-align: center; }
 .dash-today__quit { margin-top: 1rem; color: var(--sx-muted); }
 
-.premium-btn-panic { border-color: var(--sx-sage); color: var(--sx-sage-deep); background: var(--sx-sage-soft); }
-.premium-btn-panic:hover { background: #C4EBDC; border-color: var(--sx-sage-deep); }
 
 /* Stat tiles */
 /* Below 900px: the limit editor gets a full row, the two read-outs share the next */
@@ -368,3 +366,9 @@
     .gap-stat-grid:not(.gap-stat-grid--two) .gap-stat-pill strong { margin-top: 0; }
     .dash-kv:not(.dash-kv--two) dd { font-size: var(--sx-text-lg); }
 }
+
+/* Today's risk level, shown on the Health card */
+.health-risk { font-weight: 700; white-space: nowrap; }
+.health-risk--low { background: var(--sx-sage-soft); color: var(--sx-sage-deep); }
+.health-risk--medium, .health-risk--moderate { background: var(--sx-amber-soft); color: #8A5A12; }
+.health-risk--high { background: var(--sx-danger-soft); color: var(--sx-danger); }

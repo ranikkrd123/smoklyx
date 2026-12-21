@@ -4,9 +4,28 @@ import { today } from '../time.js';
 import { buildDashboardPayload } from '../services/dashboard.js';
 import * as extras from '../services/extras.js';
 import { schema } from '../migrate.js';
+import { saveCraving, cravingSummary } from '../services/sos.js';
 
 const router = Router();
 const missing = (res) => res.status(503).json({ message: 'This feature is not set up on the server yet.' });
+
+// ---- Craving SOS ------------------------------------------------------------
+
+router.get(
+    '/cravings/summary',
+    wrap(async (req, res) => {
+        if (!schema.sos) return missing(res);
+        res.json(await cravingSummary(req.user.id));
+    }),
+);
+
+router.post(
+    '/cravings',
+    wrap(async (req, res) => {
+        if (!schema.sos) return missing(res);
+        res.status(201).json(await saveCraving(req.user.id, req.body));
+    }),
+);
 
 // ---- Craving journal --------------------------------------------------------
 

@@ -43,6 +43,7 @@ export default function Privacy() {
                 <ul>
                     <li>Each cigarette you log, with its time and, if you add them, a trigger, a mood and a short note.</li>
                     <li>Other nicotine products you log, such as a vape, gum or a patch.</li>
+                    <li>Craving SOS sessions: how strong the craving was before and after, what you tried, and how it ended.</li>
                     <li>Your settings and goals: daily limit, cigarette price, reduction plan, quit goals and reflections.</li>
                     <li>What the app works out from these: streaks, points, achievements and weekly summaries.</li>
                 </ul>

@@ -14,9 +14,9 @@ function greeting() {
     return hour < 17 ? 'Good afternoon' : 'Good evening';
 }
 
-/** 1. Today: the number, the limit and the two things you can do about it. */
+/** 1. Today: the number, the limit and the two things you can do about it: log one, or get help with a craving. */
 export function Today() {
-    const { d, send, smokeLocked, openSmoke, startPanic } = useDash();
+    const { d, send, smokeLocked, openSmoke, openSos } = useDash();
     const { user } = useAuth();
     const [limit, setLimit] = useSynced(d.daily_limit);
     const firstName = String(user?.name || '').trim().split(/\s+/)[0] || '';
@@ -54,9 +54,9 @@ export function Today() {
                         <Icon name="plus" className="w-5 h-5" />
                         <span>I Smoked</span>
                     </button>
-                    <button type="button" id="btn-panic" className="sx-btn sx-btn--ghost sx-btn--lg premium-btn-panic js-btn-panic" onClick={startPanic}>
-                        <Icon name="wind" className="w-5 h-5" />
-                        <span>Craving? Pause 10 min</span>
+                    <button type="button" id="btn-sos" className="sx-btn sx-btn--ghost sx-btn--lg premium-btn-sos" onClick={openSos}>
+                        <Icon name="life-buoy" className="w-5 h-5" />
+                        <span>Craving SOS</span>
                     </button>
                 </div>
 

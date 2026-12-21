@@ -74,6 +74,22 @@ CREATE TABLE IF NOT EXISTS `push_deliveries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- push_subscriptions already exists. Its `public_key` column holds the p256dh key and `auth_token` the auth secret.
+-- Databases set up before push existed have no table for devices at all.
+CREATE TABLE IF NOT EXISTS `push_subscriptions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `endpoint` text NOT NULL,
+  `endpoint_hash` varchar(64) NOT NULL,
+  `public_key` varchar(255) NOT NULL,
+  `auth_token` varchar(255) NOT NULL,
+  `content_encoding` varchar(32) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `push_sub_user_endpoint_hash_unique` (`user_id`,`endpoint_hash`),
+  CONSTRAINT `push_subscriptions_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 ALTER TABLE `push_subscriptions` ADD COLUMN `device_name` varchar(120) DEFAULT NULL;
 ALTER TABLE `push_subscriptions` ADD COLUMN `last_success_at` datetime DEFAULT NULL;
 ALTER TABLE `push_subscriptions` ADD COLUMN `failure_count` smallint(5) unsigned NOT NULL DEFAULT 0;

@@ -7,12 +7,13 @@ import { wrap, validate, has, HttpError, ValidationError } from '../http.js';
 import { requireRole, ROLE_SUPER_ADMIN } from '../auth.js';
 import { schema } from '../migrate.js';
 import {
-    CATEGORIES, SOUNDS, TOGGLES, CLOCKS, getPrefs, savePrefs, publicPrefs, noteDeviceTimeZone, notify,
+    CATEGORIES, SOUNDS, TOGGLES, SMART_TOGGLES, CLOCKS, getPrefs, savePrefs, publicPrefs, noteDeviceTimeZone, notify,
     listNotifications, unreadCount, unreadByCategory, markRead, markAllRead, removeNotification,
 } from '../services/notify.js';
 import { pushReady, saveSubscription, removeSubscription, listDevices, deviceCount } from '../services/push.js';
 import { validTimeZone, validClock } from '../services/tz.js';
 import { EMAIL_TOGGLES, emailReady, sendTestEmail } from '../services/email.js';
+import { riskProfile } from '../services/smart.js';
 
 const router = Router();
 
@@ -95,12 +96,17 @@ router.post(
 
 // ---- Preferences ------------------------------------------------------------
 
-const settingsPayload = async (userId, prefs) => ({
-    prefs: publicPrefs(prefs ?? (await getPrefs(userId))),
-    devices: await listDevices(userId),
-    push_configured: pushReady(),
-    email_configured: emailReady(),
-});
+const settingsPayload = async (userId, given) => {
+    const prefs = given ?? (await getPrefs(userId));
+    return {
+        prefs: publicPrefs(prefs),
+        devices: await listDevices(userId),
+        push_configured: pushReady(),
+        email_configured: emailReady(),
+        // What this person's own log says about their day; null until the database knows the switch.
+        insights: schema.smart ? await riskProfile(userId, prefs.timezone, { fresh: true }) : null,
+    };
+};
 
 const lastTestEmail = new Map();
 router.post(
@@ -129,7 +135,7 @@ router.patch(
     wrap(async (req, res) => {
         const body = req.body && typeof req.body === 'object' ? req.body : {};
         const rules = { sound: { sometimes: true, string: true, in: SOUNDS }, timezone: { sometimes: true, string: true, max: 64 } };
-        const toggles = schema.emailPrefs ? [...TOGGLES, ...EMAIL_TOGGLES] : TOGGLES;
+        const toggles = [...TOGGLES, ...(schema.emailPrefs ? EMAIL_TOGGLES : []), ...(schema.smart ? SMART_TOGGLES : [])];
         for (const key of toggles) rules[key] = { sometimes: true, boolean: true };
         for (const key of CLOCKS) rules[key] = { sometimes: true, string: true, max: 5 };
         const data = validate(body, rules);

@@ -21,7 +21,6 @@ html.dark .sx-btn--danger:hover { background: #C9584F; }
 html.dark .sx-link-btn:hover,
 html.dark .sx-btn--soft:hover { background: #33308A; }
 html.dark .sx-link-btn--danger:hover { background: #5A1F24; }
-html.dark .premium-btn-panic:hover { background: #0E4D3D; }
 html.dark .profile-premium-danger-zone { background: rgba(224, 116, 107, 0.08); border-color: rgba(224, 116, 107, 0.35); }
 
 /* Amber text sat on a pale amber fill; on the deep fill it needs to be light. */

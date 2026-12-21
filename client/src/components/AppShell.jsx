@@ -89,9 +89,9 @@ export function TopBar() {
                             {dash.active ? (
                                 <>
                                     <div className="sx-topbar__quick" id="nav-dash-actions-desktop">
-                                        <button type="button" className="sx-btn sx-btn--ghost sx-btn--sm js-btn-panic" aria-label="Quit Now" onClick={() => dash.startPanic?.()}>
-                                            <Icon name="wind" className="w-4 h-4" />
-                                            <span>Pause</span>
+                                        <button type="button" className="sx-btn sx-btn--ghost sx-btn--sm" aria-label="Craving SOS" onClick={() => dash.openSos?.()}>
+                                            <Icon name="life-buoy" className="w-4 h-4" />
+                                            <span>SOS</span>
                                         </button>
                                         <button
                                             type="button"
@@ -104,9 +104,6 @@ export function TopBar() {
                                             <span>Log</span>
                                         </button>
                                     </div>
-                                    <button type="button" className="sx-iconbtn sx-topbar__mind js-nav-mind-reset" aria-label="Mind reset" title="Mind reset" onClick={() => dash.openMind?.()}>
-                                        <Icon name="brain" />
-                                    </button>
                                 </>
                             ) : null}
                             <InstallButton />

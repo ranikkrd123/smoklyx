@@ -15,7 +15,7 @@ import accountRoutes from './routes/account.js';
 import { admin, superAdmin } from './routes/admin.js';
 import notificationRoutes from './routes/notifications.js';
 import extrasRoutes from './routes/extras.js';
-import { ensureSchema, schema } from './migrate.js';
+import { ensureSchema, schema, migrationErrors } from './migrate.js';
 import { startScheduler, tick } from './services/scheduler.js';
 import { pushReady } from './services/push.js';
 import { googleReady } from './services/google.js';
@@ -77,7 +77,21 @@ api.get('/health', async (req, res) => {
     } catch (err) {
         db = err.code || 'error';
     }
-    res.json({ ok: true, db, site: siteDir ? 'ok' : 'missing', notifications: schema.notifications ? 'ok' : 'missing', push: pushReady() ? 'ok' : 'not configured', mail: mailReady() ? 'ok' : 'not configured', google: !googleReady() ? 'not configured' : process.env.APP_URL ? 'ok' : 'APP_URL not set' });
+    // Which newer parts of the database are in place, and why an update was refused (an error code and
+    // the statement's first words, never connection details).
+    const missing = Object.entries(schema).filter(([, ok]) => !ok).map(([name]) => name);
+    res.json({
+        ok: true,
+        db,
+        site: siteDir ? 'ok' : 'missing',
+        notifications: schema.notifications ? 'ok' : 'missing',
+        push: pushReady() ? 'ok' : 'not configured',
+        scheduler: config.push.scheduler ? 'on' : 'off',
+        mail: mailReady() ? 'ok' : 'not configured',
+        google: !googleReady() ? 'not configured' : process.env.APP_URL ? 'ok' : 'APP_URL not set',
+        ...(missing.length ? { database_missing: missing } : {}),
+        ...(migrationErrors.length ? { database_errors: migrationErrors.slice(0, 12) } : {}),
+    });
 });
 // For hosts that put the app to sleep: an outside timer opens this once a minute to send what is due.
 // It answers only to the secret from the server's settings, compared in constant time.
