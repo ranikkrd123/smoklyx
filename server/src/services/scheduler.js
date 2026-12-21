@@ -11,6 +11,7 @@ import { sqlDateTime, parse, today, addDays, subDays, startOfWeek, dayOfWeek, da
 import { schema, ensureSchema } from '../migrate.js';
 import { notify, prune } from './notify.js';
 import { processRetries, pushReady } from './push.js';
+import { emailReady } from './email.js';
 import { localParts, clockMinutes, inWindow } from './tz.js';
 import { logsBetween, totalForRange, countForDate } from './stats.js';
 import { formatDurationLabel, numberFormat } from './format.js';
@@ -137,8 +138,8 @@ async function runReminders(now) {
         const local = localParts(now, u.timezone);
         const hasDevice = Number(u.devices) > 0;
 
-        // Timed nudges are only worth writing for someone who has a device to receive them.
-        if (hasDevice) {
+        // Timed nudges are only worth writing for someone who can receive them: on a device, or by e-mail.
+        if (hasDevice || (emailReady() && Number(u.email_reminders))) {
             for (const r of REMINDERS) {
                 if (!Number(u[r.pref]) || !inWindow(local.minutes, clockMinutes(u[r.time]), REMINDER_WINDOW)) continue;
                 const key = `${r.type}:${local.date}`;

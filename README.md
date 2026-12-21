@@ -82,7 +82,7 @@ Then open http://localhost:5050 (or whatever `PORT` you set). In production set 
 
 All switched off until you add the keys to `server/.env`:
 
-- **Password-reset e-mails** — `MAIL_*`. Without them the reset link is printed in the API's terminal.
+- **E-mail** — `MAIL_*` (SMTP). Used for password resets, a welcome message, and the notifications people switch on by e-mail (weekly report, daily reminders, limit alerts). Port 465 uses SSL. Without them nothing is e-mailed and the reset link is printed in the API's terminal. `/api/health` shows `mail: ok` when it is set.
 - **Google sign-in** — `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and `APP_URL` set to the site's real address. In Google Cloud, the OAuth client's authorised redirect URI must be exactly `<APP_URL>/api/auth/google/callback`; anything else gives `redirect_uri_mismatch`. `/api/health` shows `google: ok` when it is ready.
 - **Push notifications** — `VAPID_*`. Generate a pair with `npx web-push generate-vapid-keys` (run it in `server/`). Without them everything still works inside the app; nothing is pushed to devices.
 

@@ -344,3 +344,6 @@
     .nx-skeleton { animation: none; }
     .nx-switch::after, .nx-saved__pill { transition: none; }
 }
+
+.nx-note--ok { margin-top: 0.75rem; border-radius: 12px; background: rgba(209, 250, 229, 0.7); color: #065F46; }
+.nx-card .nx-note--error { margin-top: 0.75rem; border-radius: 12px; }

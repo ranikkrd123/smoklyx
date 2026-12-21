@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import {
     ArrowLeft, Bell, BellOff, BellRing, CalendarClock, ChartColumn, Check, CircleAlert, CircleCheck, Download, EllipsisVertical, Gauge, Globe,
-    Heart, Laptop, MonitorDown, Moon, MoonStar, Send, Share, Smartphone, SquarePlus, Sun, Sunrise, Timer, Trash2, Vibrate, Volume2, VolumeX,
+    Heart, Laptop, Mail, MonitorDown, Moon, MoonStar, Send, Share, Smartphone, SquarePlus, Sun, Sunrise, Timer, Trash2, Vibrate, Volume2, VolumeX,
 } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useStore } from '../lib/store.js';
 import { pwaState, pushStatus, subscribePush, unsubscribePush, promptInstall, installMode } from '../lib/pwa.js';
 import { refreshSummary, timeAgo } from '../lib/notifications.js';
 import { useTitle, prefersReducedMotion } from '../lib/hooks.js';
+import { useAuth } from '../lib/auth.jsx';
 import '../styles/notifications.css';
 
 const icon = { strokeWidth: 2, 'aria-hidden': true, focusable: false };
@@ -266,6 +267,56 @@ const SOUNDS = [
     { key: 'silent', Icon: VolumeX, label: 'Silent' },
 ];
 
+const EMAIL_TOGGLES = [
+    { key: 'email_weekly_report', Icon: ChartColumn, label: 'Weekly report', hint: 'Monday morning: last week against the week before' },
+    { key: 'email_reminders', Icon: CalendarClock, label: 'Daily reminders', hint: 'The morning, afternoon and evening check-ins you have switched on' },
+    { key: 'email_alerts', Icon: Gauge, label: 'Limit alerts', hint: 'When you reach or pass your daily limit' },
+];
+
+/** The same notifications, sent to the person's inbox. Each kind has its own switch. */
+function EmailCard({ configured, prefs, all, save }) {
+    const { user } = useAuth();
+    const [busy, setBusy] = useState(false);
+    const [note, setNote] = useState(null);
+
+    const test = async () => {
+        setBusy(true);
+        setNote(null);
+        try {
+            const res = await api.post('/api/email/test');
+            setNote({ kind: 'ok', text: `Sent to ${res.to}. It can take a minute to arrive; check spam if you do not see it.` });
+        } catch (err) {
+            setNote({ kind: 'error', text: err.message });
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    if (!configured) {
+        return (
+            <Card Icon={Mail} title="Email" sub="Notifications in your inbox.">
+                <p className="nx-note">Email is not set up on this server yet.</p>
+            </Card>
+        );
+    }
+    return (
+        <Card Icon={Mail} title="Email" sub={`Sent to ${user?.email || 'your account email'}. Every email has a link to stop them.`}>
+            {EMAIL_TOGGLES.map((t) => (
+                <Row key={t.key} Icon={t.Icon} label={t.label} hint={t.hint} off={!all}>
+                    <Switch checked={!!prefs[t.key]} onChange={(v) => save({ [t.key]: v })} label={`${t.label} by email`} disabled={!all} />
+                </Row>
+            ))}
+            <div className="nx-actions">
+                <button type="button" className="nx-btn nx-btn--soft" onClick={test} disabled={busy}>
+                    <Send {...icon} />
+                    {busy ? 'Sending…' : 'Send a test email'}
+                </button>
+            </div>
+            {note ? <p className={`nx-note${note.kind === 'error' ? ' nx-note--error' : ' nx-note--ok'}`} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p> : null}
+        </Card>
+    );
+}
+
 function timeZones(current) {
     let list = [];
     try {
@@ -321,7 +372,7 @@ export default function NotificationSettings() {
         setData((d) => ({ ...d, prefs: { ...d.prefs, ...changes } }));
         try {
             const res = await api.patch('/api/notification-preferences', changes);
-            setData((d) => ({ ...d, prefs: res.prefs }));
+            setData((d) => ({ ...d, prefs: res.prefs, email_configured: res.email_configured }));
             flash('ok', 'Saved');
             if ('sound' in changes) refreshSummary();
         } catch (err) {
@@ -361,6 +412,8 @@ export default function NotificationSettings() {
                     </Row>
                 ))}
             </Card>
+
+            <EmailCard configured={data.email_configured} prefs={p} all={all} save={save} />
 
             <Card Icon={CalendarClock} title="Your schedule" sub="Reminders arrive at these times on your own clock.">
                 {TIMES.map((t) => {

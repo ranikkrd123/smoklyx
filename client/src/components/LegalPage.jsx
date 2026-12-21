@@ -3,7 +3,7 @@ import { useBodyClass, useTitle } from '../lib/hooks.js';
 import '../styles/legal.css';
 
 // The address people write to about their data or these pages.
-export const CONTACT_EMAIL = 'support@smoklyx.com';
+export const CONTACT_EMAIL = 'hello@smoklyx.com';
 export const Mail = () => <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 
 /** The frame shared by the privacy policy and the terms: heading, short summary, contents list, then the text. */

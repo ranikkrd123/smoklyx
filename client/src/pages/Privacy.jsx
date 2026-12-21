@@ -68,7 +68,8 @@ export default function Privacy() {
                     <li>To sign you in and keep your account safe.</li>
                     <li>To show you your own counts, charts, streaks and progress.</li>
                     <li>To send the reminders and notifications you have switched on.</li>
-                    <li>To send account emails, such as a password reset link you asked for.</li>
+                    <li>To send account emails: a welcome message when you sign up, and a password reset link when you ask for one.</li>
+                    <li>To email you a weekly report, and reminders or limit alerts if you switch those on. Every such email has a link to stop them, and you can change this in notification settings.</li>
                     <li>To show the leaderboard and your buddies’ progress, as described below.</li>
                     <li>To fix problems and prevent misuse of the service.</li>
                 </ul>
@@ -93,7 +94,7 @@ export default function Privacy() {
                     <li><strong>Hosting.</strong> The app and its database run on servers rented from a hosting provider, which stores the data on our behalf.</li>
                     <li><strong>Google sign-in.</strong> Only if you choose “Continue with Google”. Google then tells us who you are; how Google handles your data is covered by Google’s own privacy policy.</li>
                     <li><strong>Push notifications.</strong> These are delivered through the service run by your browser’s maker, such as Google, Apple or Mozilla. They pass the notification on to your device.</li>
-                    <li><strong>Email.</strong> Account emails are sent through an email delivery provider, which sees your email address and the message.</li>
+                    <li><strong>Email.</strong> Emails are sent through our email provider, which sees your email address and the message.</li>
                     <li><strong>Fonts.</strong> The site loads its fonts from Bunny Fonts, which receives your IP address in order to send them and says it does not track visitors.</li>
                 </ul>
             </section>
@@ -119,7 +120,7 @@ export default function Privacy() {
                     <li><strong>See and correct.</strong> Change your name, email and settings in your <Link to="/profile">profile</Link>.</li>
                     <li><strong>Take a copy.</strong> Download everything you have logged as a spreadsheet file from your profile, under “Your data”.</li>
                     <li><strong>Delete.</strong> Delete your account from your profile. This cannot be undone.</li>
-                    <li><strong>Notifications.</strong> Switch any of them off in notification settings, or in your browser.</li>
+                    <li><strong>Notifications and emails.</strong> Switch any of them off in notification settings, in your browser, or with the link at the bottom of any notification email.</li>
                     <li><strong>Google.</strong> You can remove Smokly X’s access in your Google account’s security settings.</li>
                 </ul>
                 <p>Depending on where you live, the law may give you further rights over your data, such as the right to object to how it is used or to complain to a data protection authority. To use any of these, or if you cannot sign in, write to <Mail />.</p>

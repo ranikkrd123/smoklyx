@@ -19,6 +19,8 @@ import { ensureSchema, schema } from './migrate.js';
 import { startScheduler, tick } from './services/scheduler.js';
 import { pushReady } from './services/push.js';
 import { googleReady } from './services/google.js';
+import { mailReady } from './mail.js';
+import { validUnsubscribe, stopEmails } from './services/email.js';
 
 // In production the built React app is served from here too, so one process runs the whole site.
 // Hosts differ in where they leave the build, so look in each place it can end up.
@@ -75,7 +77,7 @@ api.get('/health', async (req, res) => {
     } catch (err) {
         db = err.code || 'error';
     }
-    res.json({ ok: true, db, site: siteDir ? 'ok' : 'missing', notifications: schema.notifications ? 'ok' : 'missing', push: pushReady() ? 'ok' : 'not configured', google: !googleReady() ? 'not configured' : process.env.APP_URL ? 'ok' : 'APP_URL not set' });
+    res.json({ ok: true, db, site: siteDir ? 'ok' : 'missing', notifications: schema.notifications ? 'ok' : 'missing', push: pushReady() ? 'ok' : 'not configured', mail: mailReady() ? 'ok' : 'not configured', google: !googleReady() ? 'not configured' : process.env.APP_URL ? 'ok' : 'APP_URL not set' });
 });
 // For hosts that put the app to sleep: an outside timer opens this once a minute to send what is due.
 // It answers only to the secret from the server's settings, compared in constant time.
@@ -100,6 +102,34 @@ api.use(extrasRoutes);
 api.use((req, res) => res.status(404).json({ message: 'Not found.' }));
 
 app.use('/api', api);
+
+// The "stop these e-mails" link in every notification e-mail. It works without signing in: the
+// link itself proves who it is for. Opening it only asks; the button (or a mail program's own
+// one-click unsubscribe, which posts here) makes the change, so a link scanner cannot.
+const unsubscribePage = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} — ${config.appName}</title></head>
+<body style="margin:0;background:#F1F2FF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#17153B;">
+<main style="max-width:460px;margin:12vh auto 0;padding:28px 26px;background:#fff;border:1px solid #E3E4F7;border-radius:18px;">
+<p style="margin:0 0 10px;font-weight:700;">${config.appName}</p><h1 style="margin:0 0 12px;font-size:22px;">${title}</h1>${body}</main></body></html>`;
+const unsubscribeUser = (req) => {
+    const id = Number(req.query.u);
+    return Number.isInteger(id) && id > 0 && validUnsubscribe(id, req.query.t) ? id : null;
+};
+const para = (text) => `<p style="margin:0 0 14px;line-height:1.6;color:#3A3A5C;">${text}</p>`;
+const homeLink = `<p style="margin:0;"><a href="${siteUrl.origin}/" style="color:#5046E5;">Back to ${config.appName}</a></p>`;
+app.get('/email/unsubscribe', (req, res) => {
+    if (!unsubscribeUser(req)) return res.status(400).send(unsubscribePage('This link is not valid', para('Sign in and open notification settings to change your e-mails.') + homeLink));
+    const action = `/email/unsubscribe?u=${encodeURIComponent(req.query.u)}&t=${encodeURIComponent(req.query.t)}`;
+    res.send(unsubscribePage('Stop notification e-mails?', `${para('You will no longer get weekly reports, reminders or alerts by e-mail. Account e-mails, such as a password reset you ask for, still arrive.')}<form method="post" action="${action}"><button type="submit" style="padding:12px 24px;border:0;border-radius:999px;background:#5046E5;color:#fff;font-size:15px;font-weight:600;cursor:pointer;">Stop these e-mails</button></form>`));
+});
+app.post(
+    '/email/unsubscribe',
+    wrap(async (req, res) => {
+        const id = unsubscribeUser(req);
+        if (!id) return res.status(400).send(unsubscribePage('This link is not valid', para('Sign in and open notification settings to change your e-mails.') + homeLink));
+        await stopEmails(id);
+        res.send(unsubscribePage('Done', para('Notification e-mails are switched off. You can turn them back on in notification settings at any time.') + homeLink));
+    }),
+);
 
 if (siteDir) {
     app.use(

@@ -12,6 +12,7 @@ import {
 } from '../services/notify.js';
 import { pushReady, saveSubscription, removeSubscription, listDevices, deviceCount } from '../services/push.js';
 import { validTimeZone, validClock } from '../services/tz.js';
+import { EMAIL_TOGGLES, emailReady, sendTestEmail } from '../services/email.js';
 
 const router = Router();
 
@@ -98,7 +99,27 @@ const settingsPayload = async (userId, prefs) => ({
     prefs: publicPrefs(prefs ?? (await getPrefs(userId))),
     devices: await listDevices(userId),
     push_configured: pushReady(),
+    email_configured: emailReady(),
 });
+
+const lastTestEmail = new Map();
+router.post(
+    '/email/test',
+    needTables,
+    wrap(async (req, res) => {
+        if (!emailReady()) throw new HttpError(503, 'E-mail is not set up on this server yet.');
+        const since = Date.now() - (lastTestEmail.get(req.user.id) ?? 0);
+        if (since < 60000) throw new HttpError(429, `Please wait ${Math.ceil((60000 - since) / 1000)} seconds before sending another test.`);
+        lastTestEmail.set(req.user.id, Date.now());
+        try {
+            await sendTestEmail(req.user);
+        } catch (err) {
+            console.error('Test e-mail failed:', err.code || err.message);
+            throw new HttpError(502, 'The e-mail could not be sent just now. Please try again later.');
+        }
+        res.json({ ok: true, to: req.user.email });
+    }),
+);
 
 router.get('/notification-preferences', needTables, wrap(async (req, res) => res.json(await settingsPayload(req.user.id))));
 
@@ -108,13 +129,14 @@ router.patch(
     wrap(async (req, res) => {
         const body = req.body && typeof req.body === 'object' ? req.body : {};
         const rules = { sound: { sometimes: true, string: true, in: SOUNDS }, timezone: { sometimes: true, string: true, max: 64 } };
-        for (const key of TOGGLES) rules[key] = { sometimes: true, boolean: true };
+        const toggles = schema.emailPrefs ? [...TOGGLES, ...EMAIL_TOGGLES] : TOGGLES;
+        for (const key of toggles) rules[key] = { sometimes: true, boolean: true };
         for (const key of CLOCKS) rules[key] = { sometimes: true, string: true, max: 5 };
         const data = validate(body, rules);
 
         const changes = {};
         const errors = {};
-        for (const key of TOGGLES) if (has(data, key) && data[key] !== null) changes[key] = data[key] ? 1 : 0;
+        for (const key of toggles) if (has(data, key) && data[key] !== null) changes[key] = data[key] ? 1 : 0;
         for (const key of CLOCKS) {
             if (!has(data, key) || data[key] === null) continue;
             if (validClock(data[key])) changes[key] = data[key];

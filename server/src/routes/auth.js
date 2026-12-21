@@ -8,7 +8,8 @@ import { wrap, validate, ValidationError, passwordRule } from '../http.js';
 import { setSession, clearSession, publicUser, requireAuth } from '../auth.js';
 import { createUser, checkPassword, hashPassword, assertEmailFree } from '../users.js';
 import { getSettings } from '../services/settings.js';
-import { sendMail } from '../mail.js';
+import { sendMail, emailHtml } from '../mail.js';
+import { sendWelcomeEmail } from '../services/email.js';
 import { schema } from '../migrate.js';
 import { GoogleError, googleReady, googleAuthUrl, googleIdentity } from '../services/google.js';
 
@@ -73,6 +74,7 @@ router.post(
         });
         await assertEmailFree(data.email);
         const user = await createUser({ name: data.name, email: data.email, password: data.password });
+        sendWelcomeEmail(user);
         setSession(res, user.id, true);
         res.status(201).json({ user: publicUser(user) });
     }),
@@ -99,6 +101,12 @@ router.post(
             to: user.email,
             subject: `Reset your ${config.appName} password`,
             text: `You asked to reset your ${config.appName} password.\n\nOpen this link to choose a new one (it works for 60 minutes):\n${link}\n\nIf you did not ask for this, you can ignore this e-mail.`,
+            html: emailHtml({
+                title: 'Reset your password',
+                message: `You asked to reset your ${config.appName} password. The button below works for 60 minutes.\n\nIf you did not ask for this, you can ignore this e-mail and nothing will change.`,
+                button: 'Choose a new password',
+                url: link,
+            }),
         });
         res.json({ status: 'We have emailed your password reset link.' });
     }),
@@ -175,6 +183,7 @@ async function accountForGoogle(identity) {
                 googleId: identity.sub,
                 verified: true,
             });
+            sendWelcomeEmail(user);
         } catch (err) {
             // Two sign-ins at the same moment: the other one made the account first.
             if (err.code !== 'ER_DUP_ENTRY') throw err;

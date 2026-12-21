@@ -6,6 +6,7 @@ import { sqlDateTime } from '../time.js';
 import { schema } from '../migrate.js';
 import { pushReady, deliver, deviceCount } from './push.js';
 import { localParts, inQuietHours, validTimeZone } from './tz.js';
+import { EMAIL_TOGGLES, wantsEmail, emailNotification } from './email.js';
 
 /**
  * Every kind of notification: the group it is filed under in the app and the
@@ -59,6 +60,7 @@ export function publicPrefs(p) {
     const out = { timezone: p.timezone, sound: p.sound };
     for (const key of TOGGLES) out[key] = !!Number(p[key]);
     for (const key of CLOCKS) out[key] = p[key];
+    for (const key of EMAIL_TOGGLES) out[key] = schema.emailPrefs ? !!Number(p[key]) : false;
     return out;
 }
 
@@ -87,6 +89,9 @@ const clip = (s, n) => {
  *   now        the moment to judge quiet hours by (the scheduler passes its own clock).
  *   wait       true waits for the push services to answer; otherwise that happens in the background.
  *
+ * The few kinds that can also go by e-mail are sent there when the person has switched that on.
+ * An e-mail waits in an inbox, so quiet hours do not hold it back.
+ *
  * Returns { id, push } or null when nothing was created (switched off, or already sent).
  * push is one of: sent, queued, failed, quiet, off, no_device, none.
  */
@@ -107,6 +112,11 @@ export async function notify(userId, type, { title, message, url = '/notificatio
     // Somebody already told them about this event.
     if (!res.affectedRows) return null;
     row.id = res.insertId;
+
+    if (wantsEmail(type, prefs)) {
+        const mail = emailNotification(userId, row).catch((err) => console.error(`E-mail for "${type}" was not sent:`, err.code || err.message));
+        if (wait) await mail;
+    }
 
     let state = 'none';
     if (push) {
